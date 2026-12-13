@@ -1,0 +1,374 @@
+/* Glass Theme — Liquid Glass material, backgrounds, fluid type and layout polish.
+   Loaded after glass.css and layout.css (in glass.bundle.css), so it refines them. */
+
+/* ======================================================================
+   1. Liquid Glass material
+   A glass surface = translucent tint + a soft specular sheen from the top-left + a bright rim
+   on the top edge and a faint one around it (light catching the edge of the glass) + a deep,
+   soft shadow. No extra elements: it is all background layers and inset shadows.
+   ====================================================================== */
+:root.Theme--white, :root.glass-light:is(.Theme--white, .Theme--black) {
+    --g-sheen: linear-gradient(160deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, .14) 28%, rgba(255, 255, 255, 0) 55%);
+    --g-rim: inset 0 1px 0 0 rgba(255, 255, 255, .9), inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 -1px 1px 0 rgba(255, 255, 255, .25);
+    --g-glass: rgba(255, 255, 255, .46);
+    --g-glass-strong: rgba(255, 255, 255, .72);
+    --g-glass-edge: rgba(255, 255, 255, .55);
+    --g-shadow: 0 1px 2px rgba(40, 30, 20, .06), 0 10px 34px rgba(40, 30, 20, .12);
+    --g-shadow-pop: 0 2px 6px rgba(40, 30, 20, .08), 0 28px 70px rgba(40, 30, 20, .26);
+    --g-wash: rgba(255, 255, 255, var(--g-bg-dim, .12));
+}
+:root.Theme--black, :root.glass-dark:is(.Theme--white, .Theme--black) {
+    --g-sheen: linear-gradient(160deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .04) 30%, rgba(255, 255, 255, 0) 55%);
+    --g-rim: inset 0 1px 0 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 -1px 1px 0 rgba(255, 255, 255, .05);
+    --g-glass: rgba(36, 36, 40, .50);
+    --g-glass-strong: rgba(40, 40, 44, .80);
+    --g-glass-edge: rgba(255, 255, 255, .10);
+    --g-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 12px 40px rgba(0, 0, 0, .45);
+    --g-shadow-pop: 0 2px 8px rgba(0, 0, 0, .4), 0 30px 80px rgba(0, 0, 0, .6);
+    --g-wash: rgba(0, 0, 0, var(--g-bg-dim, .25));
+}
+:root:is(.Theme--black, .Theme--white):not(.glass-solid) { --g-blur: blur(var(--g-user-blur, 28px)) saturate(190%); }
+/* Over a wallpaper, content cards are frosted too (on the plain ambient background they stay
+   unblurred, which is cheaper and looks the same). */
+:root.glass-on:not(.glass-bg-ambient):not(.glass-solid) { --g-blur-card: var(--g-blur); }
+
+/* Over a wallpaper or photo the material is a little thicker, like iOS's regular material,
+   so text stays readable on any picture */
+:root.glass-on:not(.glass-bg-ambient):is(.Theme--white:not(.glass-dark), .glass-light) { --g-glass: rgba(255, 255, 255, .64); --g-glass-strong: rgba(255, 255, 255, .80); }
+:root.glass-on:not(.glass-bg-ambient):is(.Theme--black:not(.glass-light), .glass-dark) { --g-glass: rgba(30, 30, 34, .62); --g-glass-strong: rgba(36, 36, 40, .82); }
+
+/* Text that sits straight on the wallpaper (page and section titles, notes between cards)
+   gets a soft halo so it reads on light and dark pictures alike */
+:root.glass-on:not(.glass-bg-ambient):is(.Theme--white:not(.glass-dark), .glass-light) { --g-halo: 0 0 2px rgba(255, 255, 255, .9), 0 0 14px rgba(255, 255, 255, .85), 0 0 28px rgba(255, 255, 255, .6); }
+:root.glass-on:not(.glass-bg-ambient):is(.Theme--black:not(.glass-light), .glass-dark) { --g-halo: 0 0 2px rgba(0, 0, 0, .8), 0 0 14px rgba(0, 0, 0, .7), 0 0 28px rgba(0, 0, 0, .5); }
+:root.glass-on:not(.glass-bg-ambient) #displaybox :is(div.title, div.title *, .content > p, .content > blockquote:not(.inline_help)) { text-shadow: var(--g-halo); }
+
+/* Every glass surface gets the sheen and the rim (:where keeps the specificity low, so a more
+   specific rule can switch it off, e.g. tables inside an Array Operation card) */
+:root.glass-on :where(
+    #header, #glass-side, #glass-top, #menu > .nav-tile, #footer,
+    .glass-pop, #glass-palette .gpal-box,
+    .sweet-alert, .swal-modal, .ui-dialog, .dropdown-menu, .dropdown-context, ul.context-menu, #dropdown-context,
+    table.dashboard > tbody, .TableContainer, .ca_holder, .menuItems, .sidenav,
+    :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table)
+) {
+    background-image: var(--g-sheen) !important;
+    box-shadow: var(--g-rim), var(--g-shadow) !important;
+    border-color: transparent !important;
+}
+:root.glass-on :where(.glass-pop, #glass-palette .gpal-box, .sweet-alert, .swal-modal, .ui-dialog, .dropdown-menu, .dropdown-context, #dropdown-context, .sidenav) {
+    box-shadow: var(--g-rim), var(--g-shadow-pop) !important;
+}
+/* Selected pills (active tab, segmented control) are small glass lenses */
+:root.glass-on :is(#glass-top .gt-link.active, nav.tabs button[role="tab"][aria-selected="true"], #gd-toolbar .gd-chip.active, #menu .nav-item.active > a) {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 70%);
+    box-shadow: var(--g-rim), 0 2px 10px rgba(0, 0, 0, .12) !important;
+}
+/* Accent buttons: a touch of gloss */
+:root.glass-on :is(#glass-side .gs-link.active, .gd-btn.gd-primary, #glass-palette .gpal-item.active) {
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, 0) 60%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 4px 14px color-mix(in srgb, var(--g-accent) 35%, transparent);
+}
+
+/* ======================================================================
+   2. Backgrounds: ambient (default), built-in wallpapers, or your own image — blurred and dimmed
+   like an iOS wallpaper behind glass. html::before is the picture, html::after the dim/wash.
+   ====================================================================== */
+:root.glass-on::before {
+    inset: calc(var(--g-bg-blur, 0px) * -2);
+    filter: blur(var(--g-bg-blur, 0px)) saturate(var(--g-bg-sat, 100%));
+}
+:root.glass-on::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--g-wash);
+}
+:root.glass-on.glass-bg-ambient::after { background: none; }
+
+/* Built-in wallpapers (pure CSS, nothing to download) */
+:root.glass-on.glass-bg-aurora::before {
+    background:
+        radial-gradient(55% 60% at 15% 20%, #5e5ce6 0%, transparent 70%),
+        radial-gradient(50% 55% at 85% 15%, #0a84ff 0%, transparent 70%),
+        radial-gradient(60% 60% at 70% 85%, #30d5c8 0%, transparent 70%),
+        radial-gradient(55% 55% at 20% 90%, #bf5af2 0%, transparent 70%),
+        #1c1c3a;
+}
+:root.glass-on.glass-bg-sunrise::before {
+    background:
+        radial-gradient(60% 60% at 10% 10%, #ff9f0a 0%, transparent 70%),
+        radial-gradient(55% 55% at 90% 20%, #ff375f 0%, transparent 70%),
+        radial-gradient(60% 60% at 50% 100%, #ffd6a5 0%, transparent 70%),
+        radial-gradient(45% 45% at 80% 80%, #bf5af2 0%, transparent 70%),
+        #ffb38a;
+}
+:root.glass-on.glass-bg-ocean::before {
+    background:
+        radial-gradient(60% 60% at 15% 15%, #64d2ff 0%, transparent 70%),
+        radial-gradient(55% 60% at 85% 30%, #0a84ff 0%, transparent 70%),
+        radial-gradient(70% 60% at 40% 100%, #0b3d91 0%, transparent 70%),
+        #0d5ea8;
+}
+:root.glass-on.glass-bg-bloom::before {
+    background:
+        radial-gradient(55% 55% at 20% 15%, #ffc8dd 0%, transparent 70%),
+        radial-gradient(55% 55% at 85% 25%, #cdb4db 0%, transparent 70%),
+        radial-gradient(60% 60% at 60% 95%, #ffafcc 0%, transparent 70%),
+        radial-gradient(45% 45% at 10% 85%, #bde0fe 0%, transparent 70%),
+        #f6dbe8;
+}
+:root.glass-on.glass-bg-graphite::before {
+    background:
+        radial-gradient(60% 60% at 20% 15%, #8e8e93 0%, transparent 70%),
+        radial-gradient(55% 55% at 85% 80%, #48484a 0%, transparent 70%),
+        radial-gradient(50% 50% at 80% 15%, #aeaeb2 0%, transparent 70%),
+        #636366;
+}
+:root.glass-on.glass-bg-image::before {
+    background: var(--g-wallpaper, none) center / cover no-repeat, var(--g-bg);
+}
+/* Built-in and image backgrounds are always a little blurred and saturated, like iOS */
+:root.glass-on:is(.glass-bg-aurora, .glass-bg-sunrise, .glass-bg-ocean, .glass-bg-bloom, .glass-bg-graphite) { --g-bg-sat: 120%; }
+:root.glass-on.glass-bg-image { --g-bg-sat: 130%; }
+
+/* ======================================================================
+   3. Fluid type: text scales with the window between a minimum and a maximum
+   ====================================================================== */
+:root.glass-on {
+    --g-fs-xs: clamp(11px, 0.18vw + 9px, 12px);
+    --g-fs-sm: clamp(12px, 0.22vw + 9.5px, 13.5px);
+    --g-fs-md: clamp(13px, 0.25vw + 10px, 15px);
+    --g-fs-lg: clamp(15px, 0.35vw + 11px, 18px);
+    --g-fs-xl: clamp(18px, 0.6vw + 12px, 24px);
+}
+:root.glass-on div.title { font-size: var(--g-fs-xl) !important; }
+:root.glass-on h3.tile-header-main { font-size: var(--g-fs-lg); }
+:root.glass-on :is(table.unraid, table.tablesorter, table.disk_status, table.dashboard) td { font-size: var(--g-fs-sm); }
+:root.glass-on :is(table.unraid, table.tablesorter, table.disk_status) thead :is(td, th) { font-size: var(--g-fs-xs); }
+:root.glass-on #glass-side .gs-link { font-size: var(--g-fs-md); }
+:root.glass-on #glass-top .gt-link { font-size: var(--g-fs-sm); }
+:root.glass-on :is(input[type=button], input[type=submit], button:not(.unapi button)) { font-size: var(--g-fs-sm); }
+
+/* Settings forms (label / field rows) become an iOS grouped list on a glass card */
+:root.glass-on #displaybox .content > form:has(> dl) {
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    border-radius: var(--g-r-xl, 22px);
+    padding: 10px 22px 16px;
+    margin: 8px 0 18px;
+}
+:root.glass-on #displaybox .content > form:has(> dl) > dl { padding: 8px 0; margin: 0; border-bottom: 0.5px solid var(--g-sep); }
+:root.glass-on #displaybox .content > form:has(> dl) > dl:last-of-type { border-bottom: 0; }
+:root.glass-on #displaybox .content > form:has(> dl) > blockquote.inline_help { margin-top: 4px; }
+
+/* ======================================================================
+   4. Nothing cut off
+   ====================================================================== */
+/* Dashboard tile headers: title, drop-downs and stats wrap onto new lines instead of squeezing */
+:root.glass-on .tile-header .section :is(.flex-row, span.flex) { flex-wrap: wrap; row-gap: 6px; column-gap: 10px; }
+:root.glass-on .tile-header .network-selects { flex-wrap: wrap; gap: 6px; }
+:root.glass-on .tile-header .head_info, :root.glass-on .tile-header .section > span > span { white-space: nowrap; }
+/* Drop-downs inside tiles and toolbars size to their text (Chrome / Edge / Safari 18+) */
+:root.glass-on :is(table.dashboard, .tile-header, #gd-toolbar) select {
+    field-sizing: content;
+    width: auto !important;
+    min-width: 56px;
+    max-width: 100%;
+    padding-right: 30px;
+    background-position: right 10px center;
+}
+/* Long words (paths, image names) may break, but only when a whole word cannot fit:
+   break-word keeps the column's minimum width, so columns never collapse to one letter. */
+:root.glass-on :is(table.unraid, table.tablesorter, table.dashboard) td { overflow-wrap: break-word; }
+/* Dashboard "columns" are fixed-percentage spans that clip with "…" (DashStats.css).
+   Let them wrap onto a second line instead, and keep header labels compact. */
+:root.glass-on table.dashboard :is(span.w18, span.w26, span.w36, span.w44, span.w72) {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: break-word;
+    padding-right: 6px;
+    box-sizing: border-box;
+    line-height: 1.3;
+}
+:root.glass-on table.dashboard tr:first-child :is(span.w18, span.w26, span.w36, span.w44, span.w72),
+:root.glass-on table.dashboard thead :is(span.w18, span.w26, span.w36, span.w44, span.w72) {
+    letter-spacing: 0;
+    font-size: var(--g-fs-xs);
+    overflow-wrap: normal;
+    word-break: keep-all;
+}
+/* Main: device descriptions wrap instead of being clipped; long device IDs may break */
+:root.glass-on table.disk_status td.desc { white-space: normal; overflow: visible; line-height: 1.35; }
+:root.glass-on table.disk_status td.desc span[style*="bitstream"] { overflow-wrap: anywhere; }
+/* Rings before the first update arrives: show the empty track instead of a blank disc */
+:root.glass-on div.pie:not([style*="gradient"])::before { background: var(--g-track); }
+
+/* ======================================================================
+   5. Dashboard graphics (colours set by dashboard.js)
+   Rings: thin, Activity-style, centre in the card colour. Legend dots and charts lighter.
+   ====================================================================== */
+:root.glass-on div.pie {
+    width: 88px; height: 88px; margin: 8px auto; position: relative;
+    background-size: 0 0 !important;           /* Unraid's inline conic-gradient is drawn by ::before instead */
+    background-repeat: no-repeat !important;
+}
+/* The ring: a copy of Unraid's gradient with the middle cut out, so the centre is the card itself */
+:root.glass-on div.pie::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    background-size: 100% 100% !important;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
+            mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
+}
+:root.glass-on div.pie::after { display: none; }
+:root.glass-on div.pie span { position: relative; font-family: var(--g-font); font-size: 17px; font-weight: 700; letter-spacing: -.3px; }
+:root.glass-on table.dashboard i.ups.fa-circle { font-size: 10px; margin-right: 6px; }
+:root.glass-on .apexcharts-gridline, :root.glass-on .apexcharts-grid line { stroke: var(--g-sep) !important; }
+:root.glass-on .apexcharts-grid-borders line, :root.glass-on .apexcharts-xaxis line { stroke: transparent !important; }
+:root.glass-on .apexcharts-text { fill: var(--g-dim) !important; font-family: var(--g-font) !important; }
+:root.glass-on .apexcharts-series path { stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+:root.glass-on .apexcharts-tooltip { border-radius: 12px !important; border: 0 !important; background: var(--g-glass-strong) !important; box-shadow: var(--g-shadow-pop) !important; backdrop-filter: var(--g-blur); color: var(--g-text) !important; }
+/* CPU per-core bars: slimmer */
+:root.glass-on table.dashboard .usage-disk.mm { height: 4px; border-radius: 2px; }
+
+/* ======================================================================
+   6. Settings page: wallpaper picker
+   ====================================================================== */
+:root.glass-on #displaybox .glass-wall-picker { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; }
+:root.glass-on #displaybox .glass-wall-picker .gw-swatch {
+    width: 74px; height: 50px; padding: 0; margin: 0 !important; min-width: 0 !important;
+    border-radius: 12px !important; border: 2px solid transparent !important; cursor: pointer;
+    box-shadow: var(--g-shadow) !important; background-size: cover !important; position: relative;
+    font-size: 10px !important; font-weight: 600; color: #fff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
+    display: inline-flex; align-items: flex-end; justify-content: center; padding: 0 2px 4px !important; overflow: hidden; white-space: nowrap;
+}
+:root.glass-on #displaybox .glass-wall-picker .gw-swatch[aria-pressed="true"] { border-color: var(--g-accent) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 35%, transparent) !important; }
+:root.glass-on #displaybox .glass-wall-picker .gw-ambient { background: radial-gradient(60% 60% at 20% 20%, rgba(214, 196, 170, .9), transparent 70%), radial-gradient(55% 55% at 90% 20%, rgba(196, 186, 230, .9), transparent 70%), #f2f2f7 !important; color: #1a1a1a !important; text-shadow: none; }
+:root.glass-on #displaybox .glass-wall-picker .gw-aurora { background: radial-gradient(60% 60% at 15% 20%, #5e5ce6, transparent 70%), radial-gradient(55% 55% at 85% 15%, #0a84ff, transparent 70%), radial-gradient(60% 60% at 70% 85%, #30d5c8, transparent 70%), #1c1c3a !important; }
+:root.glass-on #displaybox .glass-wall-picker .gw-sunrise { background: radial-gradient(60% 60% at 10% 10%, #ff9f0a, transparent 70%), radial-gradient(55% 55% at 90% 20%, #ff375f, transparent 70%), radial-gradient(60% 60% at 50% 100%, #ffd6a5, transparent 70%), #ffb38a !important; }
+:root.glass-on #displaybox .glass-wall-picker .gw-ocean { background: radial-gradient(60% 60% at 15% 15%, #64d2ff, transparent 70%), radial-gradient(55% 60% at 85% 30%, #0a84ff, transparent 70%), #0d5ea8 !important; }
+:root.glass-on #displaybox .glass-wall-picker .gw-bloom { background: radial-gradient(55% 55% at 20% 15%, #ffc8dd, transparent 70%), radial-gradient(55% 55% at 85% 25%, #cdb4db, transparent 70%), radial-gradient(60% 60% at 60% 95%, #ffafcc, transparent 70%), #f6dbe8 !important; color: #3a2a33 !important; text-shadow: none; }
+:root.glass-on #displaybox .glass-wall-picker .gw-graphite { background: radial-gradient(60% 60% at 20% 15%, #8e8e93, transparent 70%), radial-gradient(55% 55% at 85% 80%, #48484a, transparent 70%), #636366 !important; }
+:root.glass-on #displaybox .glass-wall-picker .gw-image { background: linear-gradient(135deg, #8e8e93, #48484a) center / cover no-repeat !important; }
+.glass-range { display: flex; align-items: center; gap: 12px; }
+.glass-range input[type=range] { width: 220px; accent-color: var(--g-accent); }
+.glass-range output { min-width: 44px; font-weight: 600; color: var(--g-dim); }
+
+/* ======================================================================
+   7. Docker table fits its card: long paths wrap, and as the card narrows the least needed
+   columns step aside (largest first), instead of the table running off the right edge.
+   Columns: 1 Application, 2 Version, 3 Network, 4 Container IP, 5 Container Port,
+   6 LAN IP:Port, 7 Volume Mappings, 8 CPU & Memory (advanced view), 9 Autostart, 10 Uptime.
+   Version only steps aside when Glass's Update buttons and Updates chip are on the page.
+   ====================================================================== */
+:root.glass-on .TableContainer:has(> #docker_containers) { container: glassct / inline-size; }
+/* Unraid gives every table in a .TableContainer min-width 1000px. Tables now shrink to their card
+   when their content allows; the container still scrolls when a table truly cannot fit. */
+:root.glass-on .TableContainer > table { min-width: 0; }
+@media (max-width: 759px) {   /* phones: wide tables scroll sideways inside their card */
+    :root.glass-on .TableContainer > table:not(#docker_containers) { min-width: 800px; }
+}
+:root.glass-on #docker_containers thead :is(th, td) { white-space: normal; letter-spacing: .2px; padding-right: 10px; line-height: 1.25; }
+:root.glass-on #docker_containers th:nth-child(7) { width: 170px; }
+:root.glass-on #docker_containers td:nth-child(7) { overflow-wrap: anywhere; }
+:root.glass-on #docker_containers th:nth-child(10) { width: 110px; }
+@container glassct (max-width: 1180px) {
+    :root.glass-on #docker_containers :is(td, th):nth-child(6) { display: none; }
+}
+@container glassct (max-width: 1060px) {
+    :root.glass-on #docker_containers:has(.gd-actions) :is(td, th):nth-child(2) { display: none; }
+}
+@container glassct (max-width: 900px) {
+    :root.glass-on #docker_containers :is(td, th):nth-child(4) { display: none; }
+}
+@container glassct (max-width: 760px) {
+    :root.glass-on #docker_containers :is(td, th):nth-child(10) { display: none; }
+}
+
+/* Docker filter box and chips: glass, so they read on any wallpaper */
+:root.glass-on #gd-toolbar :is(.gd-search, .gd-chips) {
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), 0 2px 10px rgba(0, 0, 0, .08);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+}
+/* Labels next to switches outside cards (e.g. Docker "Basic view") */
+:root.glass-on:not(.glass-bg-ambient) #displaybox .switch-button-label { text-shadow: var(--g-halo); color: var(--g-text); }
+
+/* ======================================================================
+   8. Balance and alignment fixes (from Homeserver screenshots)
+   ====================================================================== */
+/* Switches: labels line up with the middle of the switch; Title Case like iOS */
+:root.glass-on .switch-button-label { line-height: 31px; text-transform: none; letter-spacing: 0; font-size: var(--g-fs-sm); }
+:root.glass-on .switch-button-background { margin: 0 8px !important; }
+:root.glass-on :is(table, .TableContainer) .switch-button-background { margin-left: 0 !important; }
+
+/* Docker / VM autostart: switch, then "wait [ 0 ]" on one line under it, both left-aligned */
+:root.glass-on #docker_containers td span[id$="-wait"] {
+    float: none !important;
+    display: flex !important;
+    align-items: center;
+    gap: 6px;
+    margin-top: 6px;
+    font-size: var(--g-fs-xs);
+    color: var(--g-dim);
+}
+:root.glass-on #docker_containers td span[id$="-wait"][style*="display:none"],
+:root.glass-on #docker_containers td span[id$="-wait"][style*="display: none"] { display: none !important; }
+:root.glass-on #docker_containers td span[id$="-wait"] input.wait { margin: 0; width: 44px; }
+
+/* Array Operation: Unraid prints its rows as several tables (some inside separate forms);
+   layout.js gathers them into .glass-opgroup, shown as one card with full-width dividers.
+   Every action button gets the same width so the column lines up. */
+:root.glass-on #displaybox .glass-opgroup {
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    border-radius: var(--g-r-xl, 22px);
+    padding: 4px 18px;
+    margin: 0 0 18px;
+}
+:root.glass-on .glass-opgroup :is(p, form) { margin: 0 !important; }
+:root.glass-on .glass-opgroup p:empty { display: none; }
+:root.glass-on .glass-opgroup table.array_status {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+}
+/* hairline between groups (not above the first) */
+:root.glass-on .glass-opgroup table.array_status { box-shadow: inset 0 1px 0 var(--g-sep) !important; }
+:root.glass-on .glass-opgroup > :first-child:is(table, form) :is(table.array_status),
+:root.glass-on .glass-opgroup > table.array_status:first-child { box-shadow: none !important; }
+:root.glass-on .glass-opgroup table.array_status td { border: 0 !important; padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
+:root.glass-on table.array_status td:first-child { width: 22%; }
+:root.glass-on table.array_status td:nth-child(2) { width: 150px; text-align: center; }
+:root.glass-on table.array_status input:is([type=button], [type=submit]) { min-width: 120px !important; margin: 4px 0 !important; }
+:root.glass-on table.array_status .buttons-spaced { display: inline-flex; flex-direction: column; gap: 8px; align-items: center; }
+
+/* Command output (btrfs usage, SMART, logs) scrolls inside its box instead of running out */
+:root.glass-on #displaybox :is(pre, textarea, code) { max-width: 100%; box-sizing: border-box; }
+:root.glass-on #displaybox pre { overflow-x: auto; }
+:root.glass-on #displaybox dl > dd { min-width: 0; overflow-wrap: break-word; }
+:root.glass-on #displaybox form:has(> dl) { overflow: hidden; }
+
+/* Switch knob: Unraid's script moves it only 13 px (made for its 25 px switch), which left it
+   in the middle of the 51 px iOS switch. Position it from the on/off state instead. */
+:root.glass-on .switch-button-background .switch-button-button {
+    left: 2px !important;
+    transition: left .25s var(--g-ease, ease);
+}
+:root.glass-on .switch-button-background.checked .switch-button-button { left: 22px !important; }

@@ -1,0 +1,150 @@
+/* Glass Theme — Apps tab (Community Applications plugin). Loaded only on /Apps.
+   CA writes its colours into its own stylesheet, so the glass rules here are scoped under
+   :root.glass-on and use !important where CA sets inline-strength values. */
+
+/* Page frame: no white band behind the search */
+:root.glass-on :is(.searchArea, .ca_searchArea, #searchArea) { background: transparent !important; }
+:root.glass-on .mainArea { overflow-x: hidden; }
+
+/* ---- Search: iOS pill ---- */
+:root.glass-on #searchBox {
+    min-height: 36px;
+    padding: 8px 14px !important;
+    border: 0 !important;
+    border-radius: var(--g-r-full) !important;
+    background: var(--g-input) !important;
+    color: var(--g-text) !important;
+    font-family: var(--g-font);
+    font-size: 14px;
+    box-shadow: none !important;
+}
+:root.glass-on #searchBox:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 35%, transparent) !important; }
+:root.glass-on .searchSubmit {
+    height: 36px !important; min-width: 36px !important; width: 36px !important;
+    padding: 0 !important; margin: 0 0 0 6px !important;
+    border: 0 !important; border-radius: 50% !important;
+    background: var(--g-fill) !important; color: var(--g-text) !important;
+}
+
+/* ---- Category menu: grouped iOS list in a glass card ---- */
+:root.glass-on .menuItems {
+    box-sizing: border-box;
+    padding: 10px 8px !important;
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    font-family: var(--g-font);
+}
+:root.glass-on .menuItems hr { border: 0; border-top: 1px solid var(--g-sep); margin: 8px 6px; }
+:root.glass-on .menuHeader { font-size: 12px !important; font-weight: 600; color: var(--g-dim); margin: 10px 8px 4px !important; text-transform: none; }
+:root.glass-on .caMenuItem,
+:root.glass-on .categoryMenu {
+    display: block;
+    padding: 6px 10px !important;
+    border-radius: 10px;
+    color: var(--g-text) !important;
+    font-size: 14px !important;
+    line-height: 1.35;
+    cursor: pointer;
+    transition: background .15s var(--g-ease);
+}
+:root.glass-on :is(.caMenuItem, .categoryMenu):hover { background: var(--g-fill); }
+:root.glass-on :is(.caMenuItem, .categoryMenu).selectedMenu { background: var(--g-accent) !important; color: #fff !important; font-weight: 600; }
+:root.glass-on .caMenuDisabled { opacity: .4; }
+
+/* ---- Section headings on the home screen ---- */
+:root.glass-on .ca_homeTemplatesHeader { font-family: var(--g-font); font-size: 22px !important; font-weight: 700; letter-spacing: -.3px; color: var(--g-text); margin-top: 22px !important; }
+:root.glass-on .ca_homeTemplatesLine2 { font-size: 14px !important; color: var(--g-dim); }
+:root.glass-on .homeMore { color: var(--g-accent) !important; font-weight: 600; text-transform: none; }
+:root.glass-on .homeMore:hover { color: color-mix(in srgb, var(--g-accent) 80%, #000) !important; }
+
+/* ---- App cards ---- */
+:root.glass-on .ca_holder {
+    box-sizing: border-box;
+    border: 1px solid var(--g-glass-edge) !important;
+    border-radius: var(--g-r-lg) !important;
+    background: var(--g-glass) !important;
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    color: var(--g-text);
+    transition: transform .25s var(--g-ease), box-shadow .25s var(--g-ease), background .2s var(--g-ease);
+}
+:root.glass-on .ca_holder:hover {
+    background: var(--g-glass-strong) !important;
+    transform: translateY(-3px);
+    box-shadow: var(--g-shadow-pop) !important;
+}
+:root.glass-on .ca_iconArea img,
+:root.glass-on .ca_displayIcon { border-radius: 18px; }
+:root.glass-on .ca_applicationName { font-family: var(--g-font); font-size: 19px !important; font-weight: 700 !important; letter-spacing: -.2px; color: var(--g-text) !important; }
+:root.glass-on .ca_author,
+:root.glass-on .cardCategory,
+:root.glass-on .ca_categories { color: var(--g-dim) !important; font-style: normal !important; font-size: 11px !important; }
+:root.glass-on :is(.cardDesc, .cardDescription, .cardDescriptionRepo) { color: var(--g-text); font-size: 13px; line-height: 1.4; }
+:root.glass-on .spotlightDate { font-size: 14px; font-weight: 600; color: var(--g-dim); }
+
+/* Card buttons: pills (Info / Support gray, Install / Actions blue) */
+:root.glass-on :is(.infoButton, .infoButton_docker, .supportButton, .actionsButton, .ca_href.ca_button) {
+    min-height: 0;
+    padding: 4px 12px !important;
+    border: 0 !important;
+    border-radius: var(--g-r-full) !important;
+    background: var(--g-fill) !important;
+    color: var(--g-text) !important;
+    font-family: var(--g-font);
+    font-size: 12px !important;
+    font-weight: 600;
+    line-height: 1.6 !important;
+    text-transform: none;
+    box-shadow: none !important;
+    transition: background .15s var(--g-ease);
+}
+:root.glass-on :is(.infoButton, .infoButton_docker, .supportButton):hover { background: var(--g-fill-hover) !important; color: var(--g-text) !important; }
+:root.glass-on :is(.actionsButton) { background: var(--g-accent) !important; color: #fff !important; }
+:root.glass-on :is(.actionsButton):hover { background: color-mix(in srgb, var(--g-accent) 85%, #000) !important; }
+:root.glass-on .supportButton a { color: inherit !important; }
+
+/* Corner badges: system colours */
+:root.glass-on .installedCardBackground { background-color: var(--g-green) !important; }
+:root.glass-on .warningCardBackground { background-color: var(--g-orange) !important; }
+:root.glass-on .betaCardBackground { background-color: var(--g-accent) !important; }
+:root.glass-on .favCardBackground { background-color: #FFB800 !important; }
+:root.glass-on .installedCardText { font-family: var(--g-font); font-weight: 700; letter-spacing: .5px; }
+
+/* Horizontal strips on the home screen: slim scrollbars */
+:root.glass-on .mainArea * { scrollbar-width: thin; scrollbar-color: var(--g-fill-hover) transparent; }
+
+/* ---- Detail panel (right sheet) and popups ---- */
+:root.glass-on .sidenav {
+    background: var(--g-glass-strong) !important;
+    color: var(--g-text) !important;
+    border-left: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    border-top-left-radius: var(--g-r-xl);
+    border-bottom-left-radius: var(--g-r-xl);
+}
+:root.glass-on :is(.popupTable, .popupProfile, .repoPopup, .supportPopup, .actionsPopup, .pinPopup) {
+    border-radius: var(--g-r-md) !important;
+    background: var(--g-group) !important;
+    color: var(--g-text) !important;
+    border: 0 !important;
+}
+:root.glass-on .actionsPopup a,
+:root.glass-on .supportPopup a { color: var(--g-text) !important; border-radius: 10px; }
+:root.glass-on .actionsPopup a:hover,
+:root.glass-on .supportPopup a:hover { background: var(--g-fill); }
+
+/* Page numbers */
+:root.glass-on :is(.pageNumber, .pageNavNoClick) {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 30px; height: 30px; margin: 0 2px;
+    border-radius: var(--g-r-full);
+    background: var(--g-fill); color: var(--g-text);
+}
+:root.glass-on .pageSelected { background: var(--g-accent) !important; color: #fff !important; }
