@@ -1,0 +1,366 @@
+/* Glass Theme — layouts (sidebar / one-row top bar), popovers, and content guards.
+   Unraid's #menu is hidden only after layout.js has built its replacement (html.glass-nav-ready),
+   so the stock navigation is always there if the script cannot run. */
+
+:root.glass-on { --gs-w: 248px; --gs-rail: 72px; }
+
+/* ---------- Shared: hide Unraid's nav once ours exists ---------- */
+:root.glass-nav-ready #menu { display: none !important; }
+#glass-side, #glass-top { display: none; }
+
+/* ---------- Content guards: nothing wider than the window ---------- */
+:root.glass-on #displaybox,
+:root.glass-on .content { max-width: 100%; min-width: 0; box-sizing: border-box; }
+:root.glass-on #displaybox iframe:not(#progressFrame) { max-width: 100%; border-radius: var(--g-r-lg); border: 0; }
+:root.glass-on .glass-scroll,
+:root.glass-on .TableContainer {
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: visible;
+    border-radius: var(--g-r-lg);
+    -webkit-overflow-scrolling: touch;
+}
+:root.glass-on .glass-scroll > table { min-width: 100%; }
+/* Tables keep their glass card but no longer clip what does not fit; their wrapper scrolls */
+:root.glass-on :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status):not(table table) { overflow: visible; }
+:root.glass-on :where(table.unraid, table.tablesorter, table.disk_status) thead tr:first-child > :first-child { border-top-left-radius: var(--g-r-lg); }
+:root.glass-on :where(table.unraid, table.tablesorter, table.disk_status) thead tr:first-child > :last-child { border-top-right-radius: var(--g-r-lg); }
+:root.glass-on :where(table.unraid, table.tablesorter, table.disk_status) tbody:last-child tr:last-child > :first-child { border-bottom-left-radius: var(--g-r-lg); }
+:root.glass-on :where(table.unraid, table.tablesorter, table.disk_status) tbody:last-child tr:last-child > :last-child { border-bottom-right-radius: var(--g-r-lg); }
+
+/* ---------- Header: logo always visible, as a monochrome mark ---------- */
+:root.glass-on #UnraidHeader .uh-logo :is(svg, img) { height: 22px; width: auto; max-height: none; visibility: visible; opacity: 1; }
+:root.glass-on #UnraidHeader .uh-logo svg :is(path, g) { fill: var(--g-text); }
+
+/* ================================================================================
+   SIDEBAR
+   ================================================================================ */
+@media (min-width: 760px) {
+    :root.glass-layout-sidebar.glass-nav-ready #glass-side { display: flex; }
+    /* Space for the sidebar is reserved before the script runs, so content never shifts */
+    :root.glass-layout-sidebar body { padding-left: calc(var(--gs-w) + 16px); }
+    :root.glass-layout-sidebar #UnraidHeader > .uh-logo-block .uh-logo { display: none; }
+    :root.glass-layout-sidebar #footer { padding-left: calc(var(--gs-w) + 28px); }
+    /* ... and an empty glass panel stands in its place until it is built */
+    :root.glass-layout-sidebar:not(.glass-nav-ready) body::after {
+        content: "";
+        position: fixed; z-index: 199; top: 12px; bottom: 12px; left: 12px;
+        width: var(--gs-w); box-sizing: border-box;
+        border-radius: 28px;
+        background: var(--g-glass);
+        border: 1px solid var(--g-glass-edge);
+        box-shadow: var(--g-shadow);
+    }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+    :root.glass-layout-sidebar { --gs-w: var(--gs-rail); }
+}
+:root.glass-layout-sidebar.glass-side-collapsed { --gs-w: var(--gs-rail); }
+
+#glass-side {
+    position: fixed;
+    z-index: 200;
+    top: 12px;
+    bottom: 12px;
+    left: 12px;
+    width: var(--gs-w);
+    box-sizing: border-box;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 12px 12px;
+    border-radius: 28px;
+    background: var(--g-glass);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-text);
+    font-family: var(--g-font);
+    overflow: hidden;
+    transition: width .3s var(--g-ease);
+}
+#glass-side .gs-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px 8px; min-height: 32px; }
+#glass-side .gs-brand { display: flex; color: var(--g-text); }
+#glass-side .gs-brand svg { height: 17px; width: auto; fill: currentColor; }
+#glass-side :is(.gs-collapse, .gs-shortcut) {
+    width: 32px; height: 32px; min-height: 0; padding: 0; flex: 0 0 32px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 0; border-radius: 50%;
+    background: transparent; color: var(--g-dim);
+    font-size: 16px; cursor: pointer;
+}
+#glass-side :is(.gs-collapse, .gs-shortcut):hover { background: var(--g-fill); color: var(--g-text); }
+#glass-side .gs-shortcut :is(b, i) { font-size: 15px; margin: 0; padding: 0; }
+#glass-side .gs-shortcut img { width: 16px; height: 16px; }
+
+#glass-side .gs-server { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 18px; background: var(--g-group); }
+#glass-side .gs-avatar {
+    width: 36px; height: 36px; flex: 0 0 36px; border-radius: 11px;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(145deg, color-mix(in srgb, var(--g-accent) 85%, #fff), var(--g-accent));
+    color: #fff; font-size: 18px;
+}
+#glass-side .gs-server-text { display: flex; flex-direction: column; min-width: 0; }
+#glass-side .gs-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#glass-side .gs-desc { font-size: 12px; color: var(--g-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+#glass-side .gs-search {
+    display: flex; align-items: center; gap: 8px;
+    min-height: 0; margin: 6px 0 4px; padding: 8px 10px;
+    border: 0; border-radius: 12px;
+    background: var(--g-input); color: var(--g-dim);
+    font: inherit; font-size: 14px; text-align: left; cursor: pointer;
+}
+#glass-side .gs-search:hover { background: var(--g-fill-hover); }
+#glass-side .gs-search .gs-label { flex: 1; }
+#glass-side kbd, #glass-palette kbd {
+    font-family: var(--g-font); font-size: 11px; padding: 2px 6px; border-radius: 6px;
+    background: var(--g-fill); color: var(--g-dim); border: 0; box-shadow: none;
+}
+
+#glass-side .gs-nav { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; overflow-y: auto; margin: 4px -4px; padding: 0 4px; scrollbar-width: none; }
+#glass-side .gs-link {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 10px; border-radius: 12px;
+    color: var(--g-text); text-decoration: none;
+    font-size: 15px; font-weight: 500;
+    transition: background .2s var(--g-ease);
+}
+#glass-side .gs-link .gi { font-size: 19px; color: var(--g-accent); }
+#glass-side .gs-link:hover { background: var(--g-fill); color: var(--g-text); }
+#glass-side .gs-link.active { background: var(--g-accent); color: #fff; }
+#glass-side .gs-link.active .gi { color: #fff; }
+
+#glass-side .gs-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--g-sep); }
+#glass-side .gs-shortcuts { display: flex; flex-wrap: wrap; gap: 2px; }
+
+/* Array meter (sidebar and top bar) */
+:is(.gs-usage, .gt-usage) { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--g-dim); }
+:is(.gs-usage, .gt-usage)[hidden] { display: none; }
+:is(.gs-usage, .gt-usage) .gu-label { font-weight: 500; }
+:is(.gs-usage, .gt-usage) .gu-track { flex: 1; height: 6px; border-radius: 3px; background: var(--g-track); overflow: hidden; min-width: 50px; }
+:is(.gs-usage, .gt-usage) .gu-fill { display: block; height: 100%; border-radius: 3px; background: var(--g-accent); }
+:is(.gs-usage, .gt-usage) .gu-pct { font-weight: 600; color: var(--g-text); }
+#glass-side .gs-usage { padding: 0 6px; }
+
+/* Icon rail (collapsed, or 760–1099px) */
+@media (min-width: 760px) and (max-width: 1099px) { :root.glass-layout-sidebar #glass-side { padding-left: 10px; padding-right: 10px; } }
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side { padding-left: 10px; padding-right: 10px; }
+@media (min-width: 760px) and (max-width: 1099px) {
+    :root.glass-layout-sidebar #glass-side :is(.gs-label, .gs-server-text, .gs-brand, kbd, .gu-label, .gu-pct, .gs-collapse) { display: none; }
+    :root.glass-layout-sidebar #glass-side :is(.gs-link, .gs-search, .gs-server) { justify-content: center; padding-left: 0; padding-right: 0; }
+    :root.glass-layout-sidebar #glass-side .gs-head { justify-content: center; padding: 0; }
+    :root.glass-layout-sidebar #glass-side .gs-server { background: none; }
+    :root.glass-layout-sidebar #glass-side .gs-shortcuts { justify-content: center; }
+}
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side :is(.gs-label, .gs-server-text, .gs-brand, kbd, .gu-label, .gu-pct) { display: none; }
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side :is(.gs-link, .gs-search, .gs-server) { justify-content: center; padding-left: 0; padding-right: 0; }
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side .gs-head { justify-content: center; padding: 0 0 6px; }
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side .gs-server { background: none; }
+:root.glass-layout-sidebar.glass-side-collapsed #glass-side .gs-shortcuts { justify-content: center; }
+
+/* ================================================================================
+   TOP BAR (one row) — the top layout, and the sidebar layout below 760px
+   ================================================================================ */
+:root.glass-layout-top.glass-nav-ready #glass-top { display: flex; }
+@media (max-width: 759px) { :root.glass-layout-sidebar.glass-nav-ready #glass-top { display: flex; } }
+
+#glass-top {
+    position: sticky;
+    top: 8px;
+    z-index: 150;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    max-width: calc(100% - 32px);
+    margin: 12px 16px 6px;
+    padding: 5px;
+    border-radius: var(--g-r-full);
+    background: var(--g-glass);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    font-family: var(--g-font);
+    overflow: visible;
+}
+#glass-top .gt-tabs { display: flex; gap: 2px; flex: 0 1 auto; min-width: 0; overflow: hidden; }
+#glass-top .gt-link {
+    flex: 0 0 auto;
+    padding: 8px 15px; border-radius: var(--g-r-full);
+    color: var(--g-dim); text-decoration: none;
+    font-size: 14px; font-weight: 500; white-space: nowrap;
+    transition: background .2s var(--g-ease), color .2s var(--g-ease);
+}
+#glass-top .gt-link:hover { background: var(--g-fill); color: var(--g-text); }
+#glass-top .gt-link.active { background: var(--g-glass-strong); color: var(--g-text); box-shadow: 0 2px 10px rgba(0, 0, 0, .12); }
+#glass-top .gt-spacer { flex: 1 1 0; min-width: 4px; }
+#glass-top .gt-usage { width: 150px; padding: 0 6px; }
+@media (max-width: 1000px) { #glass-top .gt-usage { display: none !important; } }
+#glass-top :is(.gt-icon, .gt-more) {
+    min-height: 0; height: 36px; padding: 0 14px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border: 0; border-radius: var(--g-r-full);
+    background: transparent; color: var(--g-text);
+    font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+}
+#glass-top .gt-icon { width: 36px; padding: 0; font-size: 17px; }
+#glass-top :is(.gt-icon, .gt-more):hover { background: var(--g-fill); }
+#glass-top :is(.gt-more-wrap, .gt-sc-wrap) { position: relative; flex: 0 0 auto; }
+#glass-top .gt-more-wrap[hidden] { display: none; }
+#glass-top .gt-more-menu .gt-link { display: block; border-radius: 10px; color: var(--g-text); }
+#glass-top .gt-more-menu .gt-link.active { box-shadow: none; }
+
+/* ---------- Popovers (menus) ---------- */
+.glass-pop {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 1000;
+    min-width: 220px;
+    max-height: 70vh;
+    overflow-y: auto;
+    padding: 6px;
+    border-radius: 18px;
+    background: var(--g-glass-strong);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+}
+.glass-pop[hidden] { display: none; }
+.glass-pop .glass-pop-item {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    min-height: 0; padding: 9px 12px;
+    border: 0; border-radius: 10px;
+    background: transparent; color: var(--g-text);
+    font: inherit; font-size: 14px; font-weight: 400; text-align: left; cursor: pointer;
+}
+.glass-pop .glass-pop-item:hover { background: var(--g-fill); color: var(--g-text); }
+.glass-pop .gp-glyph { width: 18px; display: inline-flex; justify-content: center; color: var(--g-dim); }
+.glass-pop .gp-glyph :is(b, i) { font-size: 15px; margin: 0; }
+
+/* ---------- Header in the sidebar layout: slimmer, no duplicate logo ---------- */
+@media (min-width: 760px) {
+    :root.glass-layout-sidebar.glass-nav-ready #header { margin-top: 12px; }
+}
+@media (max-width: 759px) {
+    :root.glass-on #header { border-radius: 24px; padding: 6px 10px 6px 14px; }
+    :root.glass-on #UnraidHeader > .uh-meta-right { display: none; }
+}
+
+/* ================================================================================
+   COMMAND PALETTE
+   ================================================================================ */
+#glass-palette {
+    position: fixed; inset: 0; z-index: 100000;
+    display: flex; align-items: flex-start; justify-content: center;
+    padding: 12vh 16px 16px;
+    background: rgba(0, 0, 0, .22);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-family: var(--g-font);
+}
+#glass-palette[hidden] { display: none; }
+#glass-palette .gpal-box {
+    width: 620px; max-width: 100%;
+    display: flex; flex-direction: column;
+    max-height: 70vh;
+    border-radius: 24px;
+    background: var(--g-glass-strong);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    overflow: hidden;
+    color: var(--g-text);
+    animation: glass-pop-in .18s var(--g-ease);
+}
+@keyframes glass-pop-in { from { transform: scale(.97); opacity: 0; } to { transform: none; opacity: 1; } }
+#glass-palette .gpal-input { display: flex; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--g-sep); font-size: 18px; color: var(--g-dim); }
+#glass-palette .gpal-input input {
+    flex: 1; min-height: 0; padding: 4px 0;
+    border: 0; background: transparent !important; box-shadow: none !important;
+    color: var(--g-text); font: inherit; font-size: 17px; outline: none;
+}
+#glass-palette .gpal-list { overflow-y: auto; padding: 6px 8px 8px; }
+#glass-palette .gpal-group { padding: 10px 10px 4px; font-size: 12px; font-weight: 600; color: var(--g-dim); }
+#glass-palette .gpal-item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; cursor: pointer; font-size: 14px; }
+#glass-palette .gpal-item.active { background: var(--g-accent); color: #fff; }
+#glass-palette .gpal-item.active :is(.gpal-hint, .gpal-glyph) { color: rgba(255, 255, 255, .85); }
+#glass-palette .gpal-glyph { width: 22px; display: inline-flex; justify-content: center; font-size: 16px; color: var(--g-accent); }
+#glass-palette .gpal-glyph :is(b, i) { font-size: 16px; margin: 0; }
+#glass-palette .gpal-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#glass-palette .gpal-hint { font-size: 12px; color: var(--g-dim); white-space: nowrap; }
+#glass-palette .gpal-empty { padding: 24px; text-align: center; color: var(--g-dim); }
+#glass-palette .gpal-foot { display: flex; gap: 16px; padding: 8px 18px; border-top: 1px solid var(--g-sep); font-size: 12px; color: var(--g-dim); }
+#glass-palette .gpal-foot kbd { margin-right: 3px; }
+@media (max-width: 600px) { #glass-palette .gpal-foot { display: none; } #glass-palette { padding-top: 8vh; } }
+
+/* ================================================================================
+   DOCKER — visible actions under each container
+   ================================================================================ */
+.gd-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 2px; }
+:root.glass-on .gd-actions .gd-btn {
+    min-height: 0; height: 28px; min-width: 28px; padding: 0 8px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border: 0; border-radius: var(--g-r-full);
+    background: var(--g-fill); color: var(--g-text);
+    font-family: var(--g-font); font-size: 12px; font-weight: 600;
+    cursor: pointer;
+}
+:root.glass-on .gd-actions .gd-btn .gi { font-size: 14px; }
+:root.glass-on .gd-actions .gd-btn:hover { background: var(--g-fill-hover); }
+:root.glass-on .gd-actions .gd-btn.gd-primary { background: var(--g-accent); color: #fff; padding: 0 10px; }
+:root.glass-on .gd-actions .gd-btn.gd-primary:hover { background: color-mix(in srgb, var(--g-accent) 85%, #000); }
+/* Autostart "wait" field: readable */
+:root.glass-on #docker_containers input.wait { width: 46px; min-height: 26px; padding: 2px 8px; text-align: center; font-size: 12px; }
+
+/* Glass's own controls never take Unraid's default button margin / min-width */
+:root.glass-on :is(#glass-side, #glass-top, #glass-palette, .glass-pop, .gd-actions) button { margin: 0; min-width: 0; letter-spacing: 0; text-transform: none; }
+:root.glass-on .gd-actions .gd-btn { min-width: 28px; }
+:root.glass-on .gd-actions .gd-btn:not(.gd-primary):not(.gd-update) { width: 28px; padding: 0; }
+#glass-side .gs-shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 32px); justify-content: space-between; gap: 2px; }
+
+/* Docker: room for the action buttons beside each container's name */
+:root.glass-on #docker_containers td.ct-name { width: clamp(230px, 20vw, 290px) !important; min-width: 230px; }
+
+/* ================================================================================
+   PAGE SWITCHES: short cross-fade (browsers with cross-document view transitions); header and sidebar stay put
+   ================================================================================ */
+@view-transition { navigation: auto; }
+:root.glass-on #header { view-transition-name: glass-header; }
+:root.glass-on #glass-side { view-transition-name: glass-side; }
+:root.glass-on #glass-top { view-transition-name: glass-top; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+::view-transition-group(glass-header), ::view-transition-group(glass-side), ::view-transition-group(glass-top) { animation-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ---- Docker toolbar: filter + chips ---- */
+#gd-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
+#gd-toolbar .gd-search {
+    display: flex; align-items: center; gap: 8px;
+    flex: 0 1 280px; min-width: 180px;
+    padding: 0 12px; height: 36px; box-sizing: border-box;
+    border-radius: var(--g-r-full); background: var(--g-input); color: var(--g-dim);
+}
+#gd-toolbar .gd-search input { flex: 1; min-width: 0; min-height: 0; padding: 0; border: 0; background: transparent !important; box-shadow: none !important; color: var(--g-text); font: inherit; font-size: 14px; outline: none; }
+#gd-toolbar .gd-chips { display: inline-flex; gap: 2px; padding: 3px; border-radius: var(--g-r-sm); background: var(--g-fill); }
+:root.glass-on #gd-toolbar .gd-chip {
+    margin: 0; min-width: 0; min-height: 0; height: 30px; padding: 0 12px;
+    border: 0; border-radius: 9px; background: transparent; color: var(--g-text);
+    font-family: var(--g-font); font-size: 13px; font-weight: 500; cursor: pointer;
+}
+:root.glass-on #gd-toolbar .gd-chip:hover { background: var(--g-fill); }
+:root.glass-on #gd-toolbar .gd-chip.active { background: var(--g-glass-strong); box-shadow: 0 3px 8px rgba(0, 0, 0, .12); font-weight: 600; }
+#gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
+#gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
+:root.glass-on #docker_containers tr.gd-hidden { display: none; }
+:root.glass-on .gd-actions .gd-btn.gd-update { background: var(--g-orange); color: #fff; padding: 0 11px; }
+:root.glass-on .gd-actions .gd-btn.gd-update:hover { background: color-mix(in srgb, var(--g-orange) 85%, #000); }
+
+/* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */
+:root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-primary:not([disabled]) { background: var(--g-accent) !important; color: #fff !important; }
+:root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-danger:not([disabled]) { background: var(--g-red) !important; color: #fff !important; }
+:root.glass-on .content :is(button, input[type=button], a.button).glass-btn-plain:not([disabled]) { color: var(--g-text) !important; }
+:root.glass-on .content :is(button, a.button)[disabled] { color: var(--g-dim) !important; }

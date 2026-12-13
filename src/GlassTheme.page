@@ -1,0 +1,100 @@
+Menu="Buttons"
+Link="nav-user"
+Title="Glass Theme"
+---
+<?php
+// Unraid evaluates every Menu="Buttons" page inside <head> on each page, after its own
+// stylesheets, so the theme is attached here without patching any stock file.
+// Link="nav-user" stops Unraid from drawing a button for this page.
+$glass = parse_plugin_cfg('Glass-Theme');
+$glassSwitch = $_GET['glass'] ?? '';
+$glassOff = ($glass['enabled'] ?? 'yes') !== 'yes'
+    || $glassSwitch === 'off'
+    || ($glassSwitch !== 'on' && !empty($_COOKIE['glass_off']));
+// Only the top-navigation themes (Black, White) are styled; Azure and Gray stay as they are.
+if (isset($themeHelper) && method_exists($themeHelper, 'isTopNavTheme') && !$themeHelper->isTopNavTheme()) $glassOff = true;
+
+$glassAccent = preg_match('/^#?([0-9a-fA-F]{6})$/', (string)($glass['accent'] ?? ''), $m) ? '#'.$m[1] : '';
+$glassBlur = max(0, min(60, (int)($glass['blur'] ?? 28)));
+$glassMode = in_array($glass['mode'] ?? 'auto', ['auto', 'light', 'dark']) ? $glass['mode'] : 'auto';
+$glassSolid = ($glass['solid'] ?? 'no') === 'yes';
+$glassIcons = ($glass['icons'] ?? 'line') !== 'unraid';
+$glassWall = filter_var($glass['wallpaper'] ?? '', FILTER_VALIDATE_URL) ? $glass['wallpaper'] : '';
+// Background: ambient (default), a built-in wallpaper, or an image (uploaded file or URL)
+$glassBgs = ['ambient', 'twilight', 'sunrise', 'ocean', 'bloom', 'graphite', 'image'];
+$glassBg = in_array($glass['bg'] ?? '', $glassBgs, true) ? $glass['bg'] : ($glassWall ? 'image' : 'ambient');
+$glassUpload = '/usr/local/emhttp/plugins/Glass-Theme/wallpaper.jpg';
+if ($glassBg === 'image') {
+  if (($glass['wallsrc'] ?? 'upload') !== 'url' && is_file($glassUpload)) $glassWall = '/plugins/Glass-Theme/wallpaper.jpg?v='.filemtime($glassUpload);
+  if ($glassWall === '') $glassBg = 'ambient';
+}
+$glassBgBlur = max(0, min(80, (int) ($glass['bgblur'] ?? 40)));
+$glassBgDim = max(0, min(70, (int) ($glass['bgdim'] ?? 15)));
+$glassLayout = ($glass['layout'] ?? 'sidebar') === 'top' ? 'top' : 'sidebar';
+$glassPalette = ($glass['palette'] ?? 'yes') === 'yes';
+
+// Page index for the sidebar and the command palette: every task (top tab) and every page in a
+// Settings / Tools group, with the URL Unraid uses (/Task/Page) and the group's title. Built from
+// Unraid's own page registry ($site), so plugin pages are included.
+$glassIndex = [];
+if (!empty($site) && is_array($site)) {
+  $glassParent = function ($p) { $m = strtok((string) ($p['Menu'] ?? ''), ' '); return $m === false ? '' : explode(':', $m)[0]; };
+  foreach ($site as $glassName => $glassP) {
+    if (empty($glassP['Menu'])) continue;
+    $glassUp = $glassParent($glassP);
+    $glassTitle = trim(strip_tags(html_entity_decode((string) ($glassP['Title'] ?? $glassName))));
+    if ($glassUp === 'Tasks') {
+      $glassIndex[] = ['t' => $glassTitle ?: $glassName, 'u' => "/$glassName", 'g' => 'Pages', 'i' => (string) ($glassP['Icon'] ?? ''), 'k' => 'task'];
+      continue;
+    }
+    if ($glassUp === '' || !isset($site[$glassUp]) || $glassTitle === '' || strpos($glassTitle, '$') !== false) continue;
+    $glassGroup = $site[$glassUp];
+    if (($glassGroup['Type'] ?? '') !== 'menu') continue;          // only leaf pages of Settings / Tools groups
+    $glassTask = $glassParent($glassGroup);
+    if ($glassTask === '' || !isset($site[$glassTask]) || $glassParent($site[$glassTask]) !== 'Tasks') continue;
+    $glassIndex[] = ['t' => $glassTitle, 'u' => "/$glassTask/$glassName", 'g' => trim(strip_tags((string) ($glassGroup['Title'] ?? $glassTask))), 'i' => (string) ($glassP['Icon'] ?? '')];
+  }
+}
+$glassServer = ['name' => (string) ($var['NAME'] ?? 'Unraid'), 'desc' => (string) ($var['COMMENT'] ?? ''), 'version' => (string) ($var['version'] ?? '')];
+?>
+<?php if ($glassSwitch === 'off'): ?>
+<script>document.cookie='glass_off=1; path=/; max-age=31536000; SameSite=Lax';</script>
+<?php elseif ($glassSwitch === 'on'): ?>
+<script>document.cookie='glass_off=; path=/; max-age=0; SameSite=Lax';</script>
+<?php endif; ?>
+<?php if (!$glassOff): ?>
+<script>
+// Applied before first paint so the page never flashes the wrong palette.
+(function () {
+  var d = document.documentElement;
+  var m = (document.cookie.match(/(?:^|; )glass_mode=(light|dark)/) || [])[1] || <?= json_encode($glassMode) ?>;
+  if (m === 'light' || m === 'dark') d.classList.add('glass-' + m);
+  <?php if ($glassSolid): ?>d.classList.add('glass-solid');<?php endif; ?>
+  <?php if ($glassIcons): ?>d.classList.add('glass-icons');<?php endif; ?>
+  d.classList.add('glass-bg-<?= $glassBg ?>');
+  d.classList.add('glass-on', 'glass-layout-<?= $glassLayout ?>');
+  try { if (localStorage.getItem('glass_side_collapsed') === '1') d.classList.add('glass-side-collapsed'); } catch (e) {}
+})();
+</script>
+<link type="text/css" rel="stylesheet" href="<?php autov('/plugins/Glass-Theme/styles/glass.bundle.css') ?>">
+<?php if ($glassIcons): ?>
+<link type="text/css" rel="stylesheet" href="<?php autov('/plugins/Glass-Theme/styles/icons.css') ?>">
+<?php endif; ?>
+<style id="glass-user-vars">:root{--g-user-blur:<?= $glassBlur ?>px;<?php if ($glassAccent): ?>--g-user-accent:<?= $glassAccent ?>;<?php endif; ?>--g-bg-blur:<?= $glassBg === 'ambient' ? 0 : $glassBgBlur ?>px;--g-bg-dim:<?= $glassBgDim / 100 ?>;<?php if ($glassBg === 'image'): ?>--g-wallpaper:url(<?= json_encode($glassWall, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);<?php endif; ?>}</style>
+<?php if (is_file('/boot/config/plugins/Glass-Theme/custom.css')): ?>
+<style id="glass-custom"><?= str_ireplace('</style', '', (string) file_get_contents('/boot/config/plugins/Glass-Theme/custom.css')) ?></style>
+<?php endif; ?>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"selector_matches":"#glass-side a, #glass-top a, div.Panel a, nav.tabs a"},{"not":{"href_matches":"/logout*"}},{"not":{"selector_matches":"[target=_blank], [onclick*=confirm]"}}]},"eagerness":"moderate"}]}</script>
+<script>window.GLASS = <?= json_encode(['layout' => $glassLayout, 'palette' => $glassPalette, 'pages' => $glassIndex, 'server' => $glassServer], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES) ?>;</script>
+<script src="<?php autov('/plugins/Glass-Theme/scripts/glass.bundle.js') ?>" defer></script>
+<?php $glassPath = strtolower(explode('/', trim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/'))[0] ?? ''); ?>
+<?php if ($glassPath === 'apps'): ?>
+<link type="text/css" rel="stylesheet" href="<?php autov('/plugins/Glass-Theme/styles/apps.css') ?>">
+<?php endif; ?>
+<?php if ($glassPath === 'dashboard' || $glassPath === ''): ?>
+<script src="<?php autov('/plugins/Glass-Theme/scripts/dashboard.js') ?>" defer></script>
+<?php endif; ?>
+<?php if ($glassPath === 'docker' || $glassPath === 'dashboard'): ?>
+<script src="<?php autov('/plugins/Glass-Theme/scripts/docker.js') ?>" defer></script>
+<?php endif; ?>
+<?php endif; ?>

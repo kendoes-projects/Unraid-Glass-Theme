@@ -1,0 +1,194 @@
+/* Glass Theme — login and first-time password pages (written inline by include/login-head.php,
+   because nothing under /plugins is served before login). Light by default; dark when Dynamix is
+   Black or the browser's switch says so (html.glass-dark). */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("@@INTER@@") format("woff2");
+}
+
+html {
+    --g-bg: #F2F2F7;
+    --g-a1: rgba(214, 196, 170, .85);
+    --g-a2: rgba(196, 186, 230, .80);
+    --g-a3: rgba(236, 228, 214, .95);
+    --g-card: rgba(255, 255, 255, .62);
+    --g-edge: rgba(255, 255, 255, .8);
+    --g-text: #1A1A1A;
+    --g-dim: #727272;
+    --g-input: rgba(118, 118, 128, .12);
+    --g-sep: rgba(0, 0, 0, .08);
+    --g-accent: var(--g-user-accent, #0088FF);
+    --g-red: #FF383C;
+    --g-green: #34C759;
+    --g-shadow: 0 30px 80px rgba(60, 50, 40, .22);
+}
+html.Theme--black:not(.glass-light),
+html.glass-dark {
+    --g-bg: #000000;
+    --g-a1: rgba(94, 92, 230, .55);
+    --g-a2: rgba(0, 145, 255, .40);
+    --g-a3: rgba(160, 120, 90, .50);
+    --g-card: rgba(44, 44, 46, .55);
+    --g-edge: rgba(255, 255, 255, .14);
+    --g-text: #EDEDED;
+    --g-dim: #8A8A8A;
+    --g-input: rgba(118, 118, 128, .24);
+    --g-sep: rgba(255, 255, 255, .10);
+    --g-accent: var(--g-user-accent, #0091FF);
+    --g-red: #FF4245;
+    --g-green: #30D158;
+    --g-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+}
+
+html body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    color: var(--g-text);
+    background:
+        radial-gradient(50% 60% at 18% 18%, var(--g-a1), transparent 70%),
+        radial-gradient(45% 55% at 86% 28%, var(--g-a2), transparent 70%),
+        radial-gradient(60% 60% at 50% 108%, var(--g-a3), transparent 70%),
+        var(--g-bg);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+}
+
+html body #login {
+    position: relative;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 28px 20px 20px;
+    box-sizing: border-box;
+    border-radius: 36px;
+    background: var(--g-card);
+    border: 1px solid var(--g-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    overflow: visible;
+    top: auto; left: auto; transform: none;
+}
+html body #login::after,
+html body .angle::after { display: none; }
+
+html body #login .logo {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 0 6px;
+    padding: 0;
+    background: none;
+    display: flex;
+    justify-content: center;
+}
+html body #login .wordmark { position: static; width: 140px; margin: 0; }
+html body #login .wordmark svg { width: 140px; height: auto; display: block; }
+html body #login .wordmark svg path { fill: var(--g-text); }
+
+html body #login .content { padding: 0; margin: 0; text-align: center; }
+html body #login h1 {
+    margin: 10px 0 2px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.2px;
+    text-transform: none;
+    color: var(--g-text);
+}
+html body #login h2 {
+    margin: 0 0 16px;
+    font-size: 14px;
+    font-weight: 400;
+    text-transform: none;
+    color: var(--g-dim);
+}
+html body #login .case { display: none; }
+html body #login .form { margin: 0; padding: 0; width: auto; }
+html body #login form p { margin: 0; }
+
+/* Username + password as one grouped list */
+html body #login form p:first-child {
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: var(--g-input);
+    overflow: hidden;
+    margin-bottom: 14px;
+}
+html body #login input[type=text],
+html body #login input[type=password] {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 14px 16px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--g-text);
+    font: inherit;
+    font-size: 16px;
+    outline: none;
+    box-shadow: none;
+}
+html body #login input[type=password] { border-top: 1px solid var(--g-sep); }
+html body #login input::placeholder { color: var(--g-dim); opacity: 1; }
+html body #login input:focus { background: color-mix(in srgb, var(--g-accent) 8%, transparent); }
+
+html body #login button[type=submit],
+html body #login .button {
+    width: 100%;
+    margin: 0;
+    padding: 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--g-accent);
+    color: #fff;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    box-shadow: none;
+    transition: transform .15s ease, background .2s ease;
+}
+html body #login button[type=submit]:hover { background: color-mix(in srgb, var(--g-accent) 85%, #000); }
+html body #login button[type=submit]:active { transform: scale(.98); }
+
+html body #login .error {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--g-red) 14%, transparent);
+    color: var(--g-red);
+    font-size: 13px;
+    text-align: left;
+}
+html body #login .error.glass-ok { background: color-mix(in srgb, var(--g-green) 14%, transparent); color: var(--g-green); }
+
+html body #login .content > a {
+    display: inline-block;
+    margin-top: 14px;
+    padding: 6px;
+    color: var(--g-accent);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    text-decoration: none;
+}
+html body #login .content > a:hover { text-decoration: underline; }
+
+/* First-time password page (.set-password.php) shares #login; its extra fields stack the same way */
+html body #login form p + p input[type=password] { border-top: 0; border-radius: 18px; background: var(--g-input); margin-bottom: 10px; }
+
+@media (prefers-reduced-transparency: reduce) {
+    html body #login { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--g-bg); }
+}

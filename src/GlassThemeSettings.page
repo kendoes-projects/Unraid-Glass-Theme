@@ -1,0 +1,211 @@
+Menu="Utilities"
+Type="xmenu"
+Title="Glass Theme"
+Icon="paint-brush"
+Tag="paint-brush"
+---
+<?php
+$glass = parse_plugin_cfg('Glass-Theme');
+$g = fn($k, $d) => htmlspecialchars($glass[$k] ?? $d, ENT_QUOTES);
+$glassPhotoFile = '/usr/local/emhttp/plugins/Glass-Theme/wallpaper.jpg';
+$glassPhoto = is_file($glassPhotoFile) ? '/plugins/Glass-Theme/wallpaper.jpg?v='.filemtime($glassPhotoFile) : '';
+$glassBgNow = in_array($glass['bg'] ?? '', ['ambient', 'twilight', 'sunrise', 'ocean', 'bloom', 'graphite', 'image'], true)
+  ? $glass['bg'] : (!empty($glass['wallpaper']) ? 'image' : 'ambient');
+?>
+<form markdown="1" method="POST" action="/update.php" target="progressFrame">
+<input type="hidden" name="#file" value="Glass-Theme/Glass-Theme.cfg">
+
+Enable theme:
+: <select name="enabled">
+  <?= mk_option($glass['enabled'] ?? 'yes', 'yes', 'Yes') ?>
+  <?= mk_option($glass['enabled'] ?? 'yes', 'no', 'No') ?>
+  </select>
+
+> Styles the Black and White Dynamix themes. Azure and Gray are left unchanged.
+> If a page ever becomes unusable, open it with `?glass=off` added to the address; `?glass=on` turns it back on.
+
+Layout:
+: <select name="layout">
+  <?= mk_option($glass['layout'] ?? 'sidebar', 'sidebar', 'Sidebar') ?>
+  <?= mk_option($glass['layout'] ?? 'sidebar', 'top', 'Top bar (one row)') ?>
+  </select>
+
+> Narrow windows and phones always use the top bar. The sidebar can be collapsed to icons with its button.
+
+Command palette:
+: <select name="palette">
+  <?= mk_option($glass['palette'] ?? 'yes', 'yes', 'On (Ctrl+K or /)') ?>
+  <?= mk_option($glass['palette'] ?? 'yes', 'no', 'Off') ?>
+  </select>
+
+> The palette searches every page, Settings and Tools page (plugins too), tabs and quick actions.
+
+Appearance:
+: <select name="mode">
+  <?= mk_option($glass['mode'] ?? 'auto', 'auto', 'Match Display Settings') ?>
+  <?= mk_option($glass['mode'] ?? 'auto', 'light', 'Always light') ?>
+  <?= mk_option($glass['mode'] ?? 'auto', 'dark', 'Always dark') ?>
+  </select>
+
+> Match Display Settings: White theme = light, Black theme = dark.
+> The sun / moon button in the header switches mode for this browser and overrides this setting.
+
+Icons:
+: <select name="icons">
+  <?= mk_option($glass['icons'] ?? 'line', 'line', 'Line icons') ?>
+  <?= mk_option($glass['icons'] ?? 'line', 'unraid', "Unraid's own icons") ?>
+  </select>
+
+Accent colour:
+: <input type="text" name="accent" maxlength="7" class="narrow" placeholder="#0088FF" value="<?= $g('accent', '') ?>"> Leave empty for the default blue.
+
+Glass blur (px):
+: <input type="number" name="blur" min="0" max="60" class="narrow" value="<?= $g('blur', '28') ?>">
+
+Reduce transparency:
+: <select name="solid">
+  <?= mk_option($glass['solid'] ?? 'no', 'no', 'No') ?>
+  <?= mk_option($glass['solid'] ?? 'no', 'yes', 'Yes (solid cards, faster on old PCs)') ?>
+  </select>
+
+Background:
+: <input type="hidden" name="bg" id="glass-bg" value="<?= $glassBgNow ?>">
+  <input type="hidden" name="wallsrc" id="glass-wallsrc" value="<?= $g('wallsrc', 'upload') ?>">
+  <span class="glass-wall-picker" id="glass-wall-picker">
+<?php foreach (['ambient' => 'Ambient', 'twilight' => 'Twilight', 'sunrise' => 'Sunrise', 'ocean' => 'Ocean', 'bloom' => 'Bloom', 'graphite' => 'Graphite', 'image' => 'Your photo'] as $k => $t): ?>
+    <button type="button" class="gw-swatch gw-<?= $k ?>" data-bg="<?= $k ?>" aria-pressed="<?= $glassBgNow === $k ? 'true' : 'false' ?>"<?= $k === 'image' && $glassPhoto ? ' style="background-image:url(\''.$glassPhoto.'\') !important"' : '' ?>><?= $t ?></button>
+<?php endforeach; ?>
+  </span>
+
+> Pick a built-in wallpaper or use your own photo. The picture sits behind the glass, softly blurred and dimmed.
+
+Your photo:
+: <input type="file" id="glass-wall-file" accept="image/*" style="display:none">
+  <span class="inline-block">
+    <input type="button" value="Upload photo…" onclick="document.getElementById('glass-wall-file').click()">
+    <input type="button" value="Remove photo" id="glass-wall-remove"<?= $glassPhoto ? '' : ' disabled' ?>>
+  </span>
+  <span id="glass-wall-status" class="dim"></span>
+
+> JPEG, PNG, or WebP (HEIC only if your browser can open it). It is resized in your browser to at most 2560 px and stored on the flash drive at `/boot/config/plugins/Glass-Theme/wallpaper.jpg`, so it survives reboots and updates.
+
+Or image URL:
+: <input type="url" name="wallpaper" id="glass-wall-url" placeholder="https://…/image.jpg" value="<?= $g('wallpaper', '') ?>"> Used when no photo is uploaded, or when you type one here.
+
+Background blur:
+: <span class="glass-range"><input type="range" name="bgblur" id="glass-bgblur" min="0" max="80" step="2" value="<?= $g('bgblur', '40') ?>"><output id="glass-bgblur-out"><?= $g('bgblur', '40') ?> px</output></span>
+
+Background dim:
+: <span class="glass-range"><input type="range" name="bgdim" id="glass-bgdim" min="0" max="70" step="5" value="<?= $g('bgdim', '15') ?>"><output id="glass-bgdim-out"><?= $g('bgdim', '15') ?> %</output></span>
+
+> Dim darkens the picture in dark mode and lightens it in light mode, so text stays readable on any photo. Changes preview right away; press Apply to keep them.
+
+Your own CSS:
+: <code>/boot/config/plugins/Glass-Theme/custom.css</code> loads after the theme and survives updates.
+
+&nbsp;
+: <span class="inline-block">
+    <input type="submit" name="#apply" value="Apply">
+    <input type="button" value="Done" onclick="done()">
+  </span>
+</form>
+<script>
+(function () {
+  var root = document.documentElement;
+  var bg = document.getElementById('glass-bg');
+  var src = document.getElementById('glass-wallsrc');
+  var picker = document.getElementById('glass-wall-picker');
+  var status = document.getElementById('glass-wall-status');
+  var url = document.getElementById('glass-wall-url');
+  var removeBtn = document.getElementById('glass-wall-remove');
+  var photo = <?= json_encode($glassPhoto, JSON_UNESCAPED_SLASHES) ?>;
+
+  function changed(el) { if (window.jQuery) jQuery(el).trigger('change'); else el.dispatchEvent(new Event('change', { bubbles: true })); }
+  function imageUrl() { return src.value === 'url' || !photo ? url.value.trim() : photo; }
+  function preview() {
+    var k = bg.value;
+    if (k === 'image' && !imageUrl()) k = 'ambient';
+    root.className = root.className.replace(/\bglass-bg-\w+/g, '').trim() + ' glass-bg-' + k;
+    root.style.setProperty('--g-bg-blur', (k === 'ambient' ? 0 : document.getElementById('glass-bgblur').value) + 'px');
+    root.style.setProperty('--g-bg-dim', document.getElementById('glass-bgdim').value / 100);
+    if (k === 'image') root.style.setProperty('--g-wallpaper', 'url("' + imageUrl().replace(/"/g, '%22') + '")');
+    picker.querySelectorAll('.gw-swatch').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.bg === bg.value ? 'true' : 'false'); });
+  }
+  function pick(k) { bg.value = k; changed(bg); preview(); }
+
+  picker.addEventListener('click', function (e) {
+    var b = e.target.closest('.gw-swatch'); if (!b) return;
+    if (b.dataset.bg === 'image' && !imageUrl()) { document.getElementById('glass-wall-file').click(); return; }
+    pick(b.dataset.bg);
+  });
+  ['glass-bgblur', 'glass-bgdim'].forEach(function (id) {
+    var el = document.getElementById(id), out = document.getElementById(id + '-out');
+    el.addEventListener('input', function () { out.textContent = el.value + (id === 'glass-bgblur' ? ' px' : ' %'); preview(); });
+  });
+  url.addEventListener('change', function () { if (url.value.trim()) { src.value = 'url'; changed(src); pick('image'); } });
+
+  // Resize in the browser, then send the JPEG to the plugin. Unraid's nginx accepts at most 1 MB
+  // per request, so the picture goes in ~400 KB pieces. Unraid checks csrf_token on every POST.
+  function post(data) {
+    var f = new FormData();
+    for (var k in data) f.append(k, data[k]);
+    f.append('csrf_token', window.csrf_token || '');
+    return fetch('/plugins/Glass-Theme/include/wallpaper.php', { method: 'POST', body: f, credentials: 'same-origin' })
+      .then(function (r) {
+        return r.text().then(function (t) {
+          var j = null; try { j = JSON.parse(t); } catch (e) {}
+          if (!r.ok || !j) throw new Error('Server answered ' + r.status + (j && j.message ? ': ' + j.message : r.status === 413 ? ' (picture too large for the server)' : ''));
+          if (!j.ok) throw new Error(j.message || 'Upload failed');
+          return j;
+        });
+      });
+  }
+  function upload(dataUrl) {
+    var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1), size = 400 * 1024, n = Math.ceil(b64.length / size), i = 0;
+    function next() {
+      if (i >= n) return post({ action: 'finish' });
+      status.textContent = 'Uploading… ' + Math.round(i / n * 100) + '%';
+      return post({ action: 'chunk', data: b64.slice(i * size, ++i * size) }).then(next);
+    }
+    return post({ action: 'begin' }).then(next);
+  }
+  function load(file) {
+    if (window.createImageBitmap) return createImageBitmap(file).catch(function () { return viaImg(file); });
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (ok, no) {
+      var img = new Image(); img.onload = function () { ok(img); }; img.onerror = function () { no(new Error('This browser cannot read that picture')); };
+      img.src = URL.createObjectURL(file);
+    });
+  }
+  document.getElementById('glass-wall-file').addEventListener('change', function () {
+    var file = this.files && this.files[0]; this.value = '';
+    if (!file) return;
+    status.textContent = 'Preparing…';
+    load(file).then(function (img) {
+      var w = img.width, h = img.height, max = 2560, s = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return upload(c.toDataURL('image/jpeg', 0.86));
+    }).then(function (r) {
+      photo = r.url; src.value = 'upload'; changed(src);
+      var sw = picker.querySelector('.gw-image'); sw.style.setProperty('background-image', 'url("' + photo + '")', 'important');
+      removeBtn.disabled = false;
+      pick('image');
+      status.textContent = 'Saved (' + r.width + '×' + r.height + '). Applying…';
+      // Keep the choice right away (same as pressing Apply)
+      var ap = bg.form && bg.form.querySelector('input[name="#apply"]');
+      if (ap) { ap.disabled = false; ap.click(); }
+    }).catch(function (e) { status.textContent = 'Upload failed: ' + e.message; });
+  });
+  removeBtn.addEventListener('click', function () {
+    post({ action: 'remove' }).then(function () {
+      photo = ''; removeBtn.disabled = true;
+      picker.querySelector('.gw-image').style.removeProperty('background-image');
+      if (bg.value === 'image' && !url.value.trim()) pick('ambient'); else preview();
+      status.textContent = 'Photo removed. Press Apply.';
+    }).catch(function (e) { status.textContent = 'Could not remove: ' + e.message; });
+  });
+})();
+</script>

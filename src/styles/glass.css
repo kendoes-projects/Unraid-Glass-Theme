@@ -1,0 +1,961 @@
+/*
+ * Glass Theme for Unraid 7.2+  —  phase 1: tokens, chrome, shared components.
+ * Colours come in four groups: labels, fills, backgrounds and accent colours.
+ * Light follows Dynamix "White", dark follows Dynamix "Black"; the header switch
+ * (html.glass-light / html.glass-dark) overrides either.
+ * Only Black and White are themed: Azure and Gray keep Unraid's own look.
+ */
+
+/* Inter (SIL Open Font License, fonts/inter-LICENSE.txt), bundled: no external requests */
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/plugins/Glass-Theme/fonts/inter-latin-wght-normal.woff2") format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+    font-family: "Inter";
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("/plugins/Glass-Theme/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ======================================================================
+   1. Tokens — light (default) and dark palettes
+   ====================================================================== */
+:root.Theme--white,
+:root.glass-light:is(.Theme--white, .Theme--black) {
+    color-scheme: light;
+    --g-bg: #F2F2F7;
+    --g-ambient-1: rgba(214, 196, 170, .75);
+    --g-ambient-2: rgba(196, 186, 230, .70);
+    --g-ambient-3: rgba(236, 228, 214, .90);
+    --g-glass: rgba(255, 255, 255, .55);
+    --g-glass-strong: rgba(255, 255, 255, .78);
+    --g-glass-edge: rgba(255, 255, 255, .75);
+    --g-group: rgba(255, 255, 255, .70);
+    --g-text: #1A1A1A;
+    --g-dim: #727272;
+    --g-faint: #BFBFBF;
+    --g-fill: rgba(120, 120, 128, .16);
+    --g-fill-hover: rgba(120, 120, 128, .24);
+    --g-track: rgba(0, 0, 0, .08);
+    --g-sep: rgba(0, 0, 0, .08);
+    --g-input: rgba(118, 118, 128, .12);
+    --g-shadow: 0 12px 40px rgba(60, 50, 40, .12);
+    --g-shadow-pop: 0 24px 60px rgba(60, 50, 40, .22);
+    --g-accent: var(--g-user-accent, #0088FF);
+    --g-green: #34C759;
+    --g-orange: #FF8D28;
+    --g-red: #FF383C;
+    --g-on-accent: #FFFFFF;
+}
+
+:root.Theme--black,
+:root.glass-dark:is(.Theme--white, .Theme--black) {
+    color-scheme: dark;
+    --g-bg: #000000;
+    --g-ambient-1: rgba(94, 92, 230, .35);
+    --g-ambient-2: rgba(0, 145, 255, .25);
+    --g-ambient-3: rgba(120, 90, 70, .30);
+    --g-glass: rgba(44, 44, 46, .55);
+    --g-glass-strong: rgba(44, 44, 46, .82);
+    --g-glass-edge: rgba(255, 255, 255, .12);
+    --g-group: rgba(28, 28, 30, .65);
+    --g-text: #EDEDED;
+    --g-dim: #8A8A8A;
+    --g-faint: #404040;
+    --g-fill: rgba(120, 120, 128, .32);
+    --g-fill-hover: rgba(120, 120, 128, .42);
+    --g-track: rgba(255, 255, 255, .12);
+    --g-sep: rgba(255, 255, 255, .10);
+    --g-input: rgba(118, 118, 128, .24);
+    --g-shadow: 0 12px 40px rgba(0, 0, 0, .45);
+    --g-shadow-pop: 0 24px 70px rgba(0, 0, 0, .6);
+    --g-accent: var(--g-user-accent, #0091FF);
+    --g-green: #30D158;
+    --g-orange: #FF9230;
+    --g-red: #FF4245;
+    --g-on-accent: #FFFFFF;
+}
+
+:root:is(.Theme--black, .Theme--white) {
+    --g-font: "Inter", "Segoe UI", system-ui, sans-serif;
+    --g-blur: blur(var(--g-user-blur, 28px)) saturate(180%);
+    /* Content cards (tables, tiles) are not blurred: there can be dozens per page and the
+       ambient background behind them is already soft. Floating chrome keeps --g-blur.
+       Set --g-blur-card: var(--g-blur) in custom.css to blur cards too. */
+    --g-blur-card: none;
+    --g-r-sm: 12px;      /* inputs, chips            */
+    --g-r-md: 18px;      /* grouped rows, small cards */
+    --g-r-lg: 26px;      /* cards, tiles              */
+    --g-r-xl: 34px;      /* dialogs                   */
+    --g-r-full: 999px;   /* pills                     */
+    --g-ease: cubic-bezier(.16, 1, .3, 1);
+
+    /* ---- Unraid's own variables, pointed at the tokens */
+    --font-sans: var(--g-font);
+    --default-font-family: var(--g-font);
+    --text-color: var(--g-text);
+    --alt-text-color: var(--g-dim);
+    --disabled-text-color: var(--g-faint);
+    --inverse-text-color: var(--g-bg);
+    --link-text-color: var(--g-accent);
+    --background-color: var(--g-bg);
+    --opac-background-color: var(--g-glass-strong);
+    --mild-background-color: var(--g-group);
+    --usage-bar-background-color: var(--g-track);
+    --usage-bar-used-background-color: var(--g-accent);
+    --usage-disk-background-color: var(--g-track);
+    --inverse-background-color: var(--g-text);
+    --radio-background-color: var(--g-fill);
+    --dashboard-background-color: var(--g-glass);
+    --dashboard-icon-color: var(--g-dim);
+    --dashboard-title-action-color: transparent;
+    --dashboard-border-color: var(--g-glass-edge);
+    --border-color: var(--g-sep);
+    --disabled-border-color: var(--g-sep);
+    --input-border-color: transparent;
+    --disabled-input-border-color: transparent;
+    --textarea-border-color: transparent;
+    --table-border-color: var(--g-sep);
+    --table-alt-border-color: var(--g-sep);
+    --table-background-color: transparent;
+    --table-header-background-color: transparent;
+    --hover-table-row-background-color: var(--g-fill);
+    --footer-text: var(--g-dim);
+    --footer-background-color: var(--g-glass);
+    --small-shadow: var(--g-shadow);
+    --hr-color: var(--g-sep);
+    --checkbox-color: var(--g-dim);
+    --checkbox-hover-color: var(--g-text);
+    --brand-orange: var(--g-accent);
+    --brand-red: var(--g-accent);
+    --header-text-color: var(--g-dim);
+    --header-background-color: transparent;
+    --header-text-primary: var(--g-text);
+    --header-text-secondary: var(--g-dim);
+    --title-header-background-color: transparent;
+    --scrollbar-color: var(--g-fill-hover);
+    --scrollbar-hover-color: var(--g-dim);
+    --button-text-color: var(--g-text);
+    --button-border: 0;
+    --button-background: var(--g-fill);
+    --button-background-size: auto;
+    --hover-button-text-color: var(--g-text);
+    --hover-button-background: var(--g-fill-hover);
+    --input-bg-color: var(--g-input);
+    --focus-input-bg-color: var(--g-input);
+    --shade-bg-color: var(--g-group);
+    --dynamix-tablesorter-thead-th-text-color: var(--g-dim);
+    --dynamix-tablesorter-thead-th-bg-color: transparent;
+    --dynamix-tablesorter-thead-row-border-color: var(--g-sep);
+    --dynamix-tablesorter-tbody-row-bg-color: transparent;
+    --dynamix-tablesorter-tbody-row-alt-bg-color: transparent;
+    --dynamix-tablesorter-tbody-row-border-color: var(--g-sep);
+    --dynamix-jquery-ui-content-background: var(--g-glass-strong);
+    --dynamix-jquery-ui-content-color: var(--g-text);
+    --dynamix-jquery-ui-header-background: transparent;
+    --dynamix-jquery-ui-header-color: var(--g-text);
+    --dynamix-jquery-ui-border-color: var(--g-glass-edge);
+    --dynamix-jquery-ui-dropcontainer-background: var(--g-glass-strong);
+    --dynamix-tooltipster-sidetip-bg-from: var(--g-glass-strong);
+    --dynamix-tooltipster-sidetip-bg-to: var(--g-glass-strong);
+    --dynamix-tooltipster-sidetip-content-text-color: var(--g-text);
+    --dynamix-tooltipster-sidetip-box-border-color: var(--g-glass-edge);
+    --dynamix-filetree-bg-color: var(--g-glass-strong);
+    --dynamix-sweet-alert-text-color: var(--g-text);
+    --dynamix-sweet-alert-icon-bg-color: transparent;
+    /* Community Applications */
+    --template-background: var(--g-glass);
+    --template-hover-background: var(--g-glass-strong);
+    --a-color: var(--g-accent);
+    --sidebar-background: transparent;
+    --sidebar-text: var(--g-text);
+    --ca-shadow-color: transparent;
+    --unraid-66-color: var(--g-accent);
+    /* Remaining Unraid variables (themes/white.css, black.css, default-*.css) */
+    --alt-background-color: var(--g-group);
+    --bg-opacity-10: var(--g-fill);
+    --bg-opacity-30: var(--g-fill-hover);
+    --blockquote-text-color: var(--g-text);
+    --inverse-border-color: var(--g-glass-edge);
+    --hover-button-border: 0;
+    --disabled-input-background-color: var(--g-input);
+    --focus-input-background-color: var(--g-input);
+    --focus-input-border-color: var(--g-accent);
+    --theme-white--mild-gray-100: var(--g-group);
+    --theme-black--mild-gray-700: var(--g-group);
+    --dynamix-select-bg-color: var(--g-input);
+    --dynamix-select-box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 35%, transparent);
+    --dynamix-select-disabled-bg-color: var(--g-input);
+    --dynamix-select-disabled-border-color: transparent;
+    --dynamix-select-disabled-color: var(--g-faint);
+    --dynamix-ui-dropdownchecklist-color: var(--g-text);
+    --dynamix-ui-dropdownchecklist-color-alt1: var(--g-glass-strong);
+    --dynamix-ui-dropdownchecklist-color-alt2: var(--g-group);
+    --dynamix-ui-dropdownchecklist-dropcontainer-border-color: var(--g-glass-edge);
+    --dynamix-jquery-ui-default-background: var(--g-fill);
+    --dynamix-jquery-ui-active-background: var(--g-fill-hover);
+    --dynamix-jquery-ui-button-text-color: var(--g-text);
+    --dynamix-jquery-ui-button-background-start: var(--g-fill);
+    --dynamix-jquery-ui-button-background-end: var(--g-fill);
+    --dynamix-jquery-ui-button-hover-color: var(--g-text);
+    --dynamix-tooltipster-sidetip-arrow-bg-color: var(--g-glass-strong);
+    --dynamix-tooltipster-sidetip-arrow-border-color: var(--g-glass-edge);
+    --dynamix-awesomplete-text-color: var(--g-text);
+    --dynamix-awesomplete-list-bg-color: var(--g-glass-strong);
+    --dynamix-awesomplete-list-bg-from-color: var(--g-glass-strong);
+    --dynamix-awesomplete-list-bg-to-color: var(--g-glass-strong);
+    --dynamix-awesomplete-list-border-color: var(--g-glass-edge);
+    --dynamix-awesomplete-list-before-bg-color: var(--g-glass-strong);
+    --dynamix-awesomplete-list-shadow-color: rgba(0, 0, 0, .2);
+    --dynamix-awesomplete-list-item-hover-bg-color: var(--g-fill);
+    --dynamix-awesomplete-list-item-hover-text-color: var(--g-text);
+    --dynamix-awesomplete-list-item-selected-bg-color: var(--g-accent);
+    --dynamix-awesomplete-list-item-selected-text-color: #fff;
+    --dynamix-awesomplete-mark-bg-color: color-mix(in srgb, var(--g-accent) 30%, transparent);
+    --dynamix-awesomplete-mark-hover-bg-color: color-mix(in srgb, var(--g-accent) 40%, transparent);
+    --dynamix-awesomplete-mark-selected-bg-color: rgba(255, 255, 255, .3);
+    --dynamix-box-text-color: var(--g-text);
+    --dynamix-box-inner-div-border-color: var(--g-sep);
+    --dynamix-sb-wrapper-bg-color: var(--g-glass-strong);
+    --dynamix-sb-wrapper-border-color: var(--g-glass-edge);
+    --dynamix-sb-wrapper-text-color: var(--g-text);
+    --dynamix-sb-title-bg-color: transparent;
+    --dynamix-sb-title-text-color: var(--g-text);
+    --dynamix-sb-body-bg-color: transparent;
+    --dynamix-sb-body-text-color: var(--g-text);
+    --dynamix-sb-message-bg-color: var(--g-group);
+    --dynamix-sb-message-text-color: var(--g-text);
+    --dynamix-sb-message-link-color: var(--g-accent);
+}
+
+/* Page stylesheets that load after this one (DashStats.css) set these with equal weight */
+:root:root:is(.Theme--black, .Theme--white) { --dashstats-pie-after-bg-color: var(--g-glass-strong); }
+
+/* Unraid 7 Vue components (notifications, header menu, Connect) read shadcn-style HSL vars */
+:root.Theme--white .unapi:not(#g-none),
+:root.glass-light:is(.Theme--white, .Theme--black) .unapi:not(#g-none) {
+    --background: 0 0% 100%;  --foreground: 0 0% 10%;
+    --card: 0 0% 100%;        --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;     --popover-foreground: 0 0% 10%;
+    --muted: 240 6% 95%;      --muted-foreground: 0 0% 45%;
+    --border: 0 0% 90%;       --input: 240 5% 92%;
+    --primary: 208 100% 50%;  --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 92%;  --secondary-foreground: 0 0% 10%;
+    --accent: 240 5% 92%;     --accent-foreground: 0 0% 10%;
+    --ring: 208 100% 50%;     --destructive: 359 100% 61%;
+    --radius: 1.125rem;
+}
+:root.Theme--black .unapi:not(#g-none),
+:root.glass-dark:is(.Theme--white, .Theme--black) .unapi:not(#g-none) {
+    --background: 240 2% 11%; --foreground: 0 0% 93%;
+    --card: 240 2% 11%;       --card-foreground: 0 0% 93%;
+    --popover: 240 2% 11%;    --popover-foreground: 0 0% 93%;
+    --muted: 240 2% 18%;      --muted-foreground: 0 0% 54%;
+    --border: 240 2% 22%;     --input: 240 2% 22%;
+    --primary: 206 100% 50%;  --primary-foreground: 0 0% 100%;
+    --secondary: 240 2% 22%;  --secondary-foreground: 0 0% 93%;
+    --accent: 240 2% 22%;     --accent-foreground: 0 0% 93%;
+    --ring: 206 100% 50%;     --destructive: 359 100% 63%;
+    --radius: 1.125rem;
+}
+
+/* ======================================================================
+   2. Page and ambient background
+   ====================================================================== */
+:root:is(.Theme--black, .Theme--white) body {
+    font-family: var(--g-font);
+    color: var(--g-text);
+    background: transparent;
+    -webkit-font-smoothing: antialiased;
+}
+/* Ambient background on its own fixed, composited layer: scrolling never repaints it */
+:root:is(.Theme--black, .Theme--white)::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(60% 50% at 12% 8%, var(--g-ambient-1), transparent 70%),
+        radial-gradient(55% 50% at 92% 15%, var(--g-ambient-2), transparent 70%),
+        radial-gradient(70% 60% at 55% 100%, var(--g-ambient-3), transparent 70%),
+        var(--g-bg);
+    transform: translateZ(0);
+}
+:root:is(.Theme--black, .Theme--white) { background: var(--g-bg); }
+:root:is(.Theme--black, .Theme--white) a { color: var(--g-accent); }
+:root:is(.Theme--black, .Theme--white) ::selection { background: color-mix(in srgb, var(--g-accent) 30%, transparent); }
+
+/* ======================================================================
+   3. Chrome — header (Unraid 7.4 <unraid-header>, 7.2/7.3 classic), nav, status bar
+   ====================================================================== */
+:root:is(.Theme--black, .Theme--white) #header {
+    box-sizing: border-box;
+    width: auto !important;
+    max-width: calc(100% - 32px);
+    min-height: 0;
+    margin: 14px 16px 0;
+    padding: 8px 12px 8px 22px;
+    display: flex;
+    align-items: center;
+    border-radius: var(--g-r-full);
+    background: var(--g-glass) !important;
+    background-image: none !important;
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-text);
+}
+/* 7.4: one component; lay its parts out in a single row */
+:root:is(.Theme--black, .Theme--white) #header.unraid-consolidated-header {
+    --unraid-header-inset: 0px;
+    --unraid-header-padding-block: 0px;
+}
+:root:is(.Theme--black, .Theme--white) #header.unraid-consolidated-header > unraid-header { flex: 1 1 auto; min-width: 0; width: auto; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 16px;
+    min-height: 44px;
+}
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-logo-block { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; align-self: center; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-meta-right { order: 2; align-self: center; color: var(--g-dim); font-size: 12px; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-nav-right { order: 3; display: flex; align-items: center; gap: 8px; align-self: center; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > #glass-mode-toggle { order: 4; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader .uh-version { top: 0; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader .uh-logo :is(svg, img) { max-height: 22px; width: auto; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader .uh-name { color: var(--g-text); font-weight: 600; }
+/* The banner colour fade sits behind the glass; the ambient background replaces it */
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .unraid-banner-gradient-layer { display: none !important; }
+/* Placeholder shown until the component mounts: hidden so the logo doesn't jump */
+:root:is(.Theme--black, .Theme--white) #header .unraid-header-boot { visibility: hidden; }
+
+/* Nav row: page tabs centred, shortcut buttons beside them; both are glass pills */
+:root:is(.Theme--black, .Theme--white) #menu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 14px 16px;
+    background: transparent;
+    box-shadow: none;
+    border: 0;
+    z-index: 101;
+}
+:root:is(.Theme--black, .Theme--white) #menu > .nav-tile {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    min-height: 0;
+    line-height: normal;
+    letter-spacing: 0;
+    white-space: nowrap;
+    overflow: visible;
+    margin: 0;
+    padding: 5px;
+    float: none;
+    position: static;
+    border-radius: var(--g-r-full);
+    background: var(--g-glass);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+}
+:root:is(.Theme--black, .Theme--white) #menu .nav-item { margin: 0; padding: 0; height: auto; float: none; }
+:root:is(.Theme--black, .Theme--white) #menu .nav-item > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: auto;
+    padding: 8px 15px;
+    border-radius: var(--g-r-full);
+    color: var(--g-dim);
+    font-family: var(--g-font);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+    text-decoration: none;
+    transition: background .25s var(--g-ease), color .25s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) #menu .nav-item > a:hover { color: var(--g-text); background: var(--g-fill); }
+:root:is(.Theme--black, .Theme--white) #menu .nav-item.active > a {
+    color: var(--g-text);
+    background: var(--g-glass-strong);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+:root:is(.Theme--black, .Theme--white) #menu .nav-item:after,
+:root:is(.Theme--black, .Theme--white) #menu .nav-user.show:after { display: none; }
+/* Shortcut buttons (Terminal, Log, Help...): round icons, label kept for screen readers */
+:root:is(.Theme--black, .Theme--white) #menu .nav-item.util > a { width: 34px; height: 34px; padding: 0; justify-content: center; border-radius: 50%; color: var(--g-text); }
+:root:is(.Theme--black, .Theme--white) #menu .nav-item.util > a > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+:root:is(.Theme--black, .Theme--white) #menu .nav-item.util > a > :is(b, i, img) { font-size: 15px; margin: 0; }
+/* Array usage meter in the nav row */
+:root:is(.Theme--black, .Theme--white) #menu .nav-tile.right .usage-bar { width: 96px; margin: 0 46px 0 14px; }
+
+/* In-page tabs (Settings sub-pages, Docker/VMs tabs...): segmented control */
+:root:is(.Theme--black, .Theme--white) nav.tabs { margin: 8px 0 16px; border: 0; background: transparent; }
+:root:is(.Theme--black, .Theme--white) nav.tabs .tabs-container {
+    width: auto;
+    flex: 0 1 auto;
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 3px;
+    border-radius: var(--g-r-sm);
+    background: var(--g-fill);
+    border: 0;
+    box-shadow: none;
+}
+:root:is(.Theme--black, .Theme--white) nav.tabs button[role="tab"] {
+    min-height: 32px;
+    padding: 6px 16px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--g-text);
+    font-size: 13px;
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0;
+    -webkit-text-fill-color: currentColor;
+    background-clip: border-box;
+}
+:root:is(.Theme--black, .Theme--white) nav.tabs button[role="tab"]:hover { background: var(--g-fill); }
+:root:is(.Theme--black, .Theme--white) nav.tabs button[role="tab"][aria-selected="true"] {
+    background: var(--g-glass-strong);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04);
+    font-weight: 600;
+}
+
+/* Status bar */
+:root:is(.Theme--black, .Theme--white) #footer {
+    background: var(--g-glass);
+    border-top: 1px solid var(--g-glass-edge);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-dim);
+    box-shadow: none;
+}
+:root:is(.Theme--black, .Theme--white) #footer #statusraid > span,
+:root:is(.Theme--black, .Theme--white) #footer .green-text,
+:root:is(.Theme--black, .Theme--white) #footer .orange-text,
+:root:is(.Theme--black, .Theme--white) #footer .red-text {
+    padding: 4px 10px;
+    border-radius: var(--g-r-full);
+    background: var(--g-fill);
+    font-weight: 600;
+}
+
+/* ======================================================================
+   4. Content surfaces — titles, cards, tables, dashboard tiles
+   ====================================================================== */
+:root:is(.Theme--black, .Theme--white) .content { padding: 0 16px 24px; }
+
+:root:is(.Theme--black, .Theme--white) div.title {
+    margin: 22px 0 10px;
+    padding: 0 4px;
+    background: transparent;
+    border: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -.2px;
+    color: var(--g-text);
+}
+
+/* Every table becomes a glass card */
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table),
+:root:is(.Theme--black, .Theme--white) .TableContainer {
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    overflow: hidden;
+}
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status) thead tr td,
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status) thead tr th {
+    background: transparent;
+    color: var(--g-dim);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: none;
+    border-bottom: 1px solid var(--g-sep);
+}
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status) tbody tr td {
+    background: transparent;
+    border-top: 1px solid var(--g-sep);
+}
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status) tbody tr:first-child td { border-top: 0; }
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status) tbody tr:hover td { background: var(--g-fill); }
+
+/* Plugin tables (Unassigned Devices etc.) that paint their own header rows */
+:root:is(.Theme--black, .Theme--white) .content table thead tr,
+:root:is(.Theme--black, .Theme--white) .content table thead td,
+:root:is(.Theme--black, .Theme--white) .content table thead th {
+    background: transparent !important;
+    color: var(--g-dim);
+    border-color: var(--g-sep);
+}
+
+/* Dashboard tiles: each <tbody> is drawn as its own glass card (a table-row-group paints no
+   radius or shadow, so it becomes a table box of its own) */
+:root:is(.Theme--black, .Theme--white) table.dashboard { box-shadow: none; background: transparent; border: 0; }
+:root:is(.Theme--black, .Theme--white) table.dashboard > tbody {
+    display: table;
+    box-sizing: border-box;
+    width: 100%;
+    table-layout: auto;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0 0 18px;
+    padding: 4px 0 10px;
+    border: 1px solid var(--g-glass-edge);
+    border-radius: var(--g-r-lg);
+    background: var(--g-glass);
+    box-shadow: var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    outline: 0;
+}
+:root:is(.Theme--black, .Theme--white) table.dashboard > tbody > tr > td { padding-left: 20px; padding-right: 20px; white-space: normal; background: transparent; border: 0; }
+:root:is(.Theme--black, .Theme--white) table.dashboard > tbody > tr:first-child > td { padding-top: 16px; padding-bottom: 10px; }
+:root:is(.Theme--black, .Theme--white) table.dashboard > tbody > tr:hover > td { background: transparent; }
+:root:is(.Theme--black, .Theme--white) table.dashboard > tbody > tr.header > td { color: var(--g-dim); font-size: 11px; font-weight: 600; white-space: nowrap; }
+:root:is(.Theme--black, .Theme--white) div.grid { gap: 20px !important; }
+
+/* Tile header: icon in a tinted rounded square (like an app icon), title beside it */
+:root:is(.Theme--black, .Theme--white) .tile-header { display: flex; align-items: flex-start; gap: 12px; }
+:root:is(.Theme--black, .Theme--white) .tile-header-left { display: flex; align-items: center; gap: 12px; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; }
+:root:is(.Theme--black, .Theme--white) .tile-header-left > .section { min-width: 0; flex: 1 1 auto; }
+:root:is(.Theme--black, .Theme--white) .tile-header-right, :root:is(.Theme--black, .Theme--white) .tile-header-right-controls { flex: 0 0 auto; }
+:root:is(.Theme--black, .Theme--white) .tile-header-left > i:first-child {
+    width: 40px; height: 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    color: var(--g-accent);
+    font-size: 22px !important;
+    flex: 0 0 auto;
+}
+:root:is(.Theme--black, .Theme--white) h3.tile-header-main {
+    font-family: var(--g-font);
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+    color: var(--g-text);
+}
+:root:is(.Theme--black, .Theme--white) .tile-header .section span,
+:root:is(.Theme--black, .Theme--white) .tile-header .section div { color: var(--g-dim); }
+/* Close / wrench icons (i.tile) stay hidden until the dashboard is unlocked (Unraid's JS shows them) */
+:root:is(.Theme--black, .Theme--white) table.dashboard i.control.tile { border-radius: 50%; padding: 4px; }
+
+/* Tile controls (cog, collapse, eject): quiet round icon buttons */
+:root:is(.Theme--black, .Theme--white) table.dashboard i.control:not(.tile) {
+    width: 28px; height: 28px;
+    display: inline-flex; align-items: center; justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--g-dim);
+    font-size: 14px;
+    transition: background .2s var(--g-ease), color .2s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) table.dashboard i.control:hover:not(.tile) { background: var(--g-fill); color: var(--g-text); }
+/* Container / VM chips on the Dashboard */
+:root:is(.Theme--black, .Theme--white) table.dashboard span.outer {
+    border-radius: var(--g-r-md);
+    background: var(--g-group);
+    padding: 6px 8px;
+    margin: 0 6px 8px 0;
+    transition: background .2s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) table.dashboard span.outer:hover { background: var(--g-glass-strong); }
+:root:is(.Theme--black, .Theme--white) table.dashboard span.outer img.img { border-radius: 9px; }
+
+/* Usage bars.
+   .usage-disk (Main, Shares): size text with a slim rounded bar under it.
+   .usage-bar (array meter in the nav): a thin track with the percentage beside it. */
+:root:is(.Theme--black, .Theme--white) .usage-disk:not(.sys):not(.mm) {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 0 0 7px;
+    text-align: right;
+    background: linear-gradient(var(--g-track), var(--g-track)) left bottom / 100% 4px no-repeat;
+    border-radius: 2px;
+}
+:root:is(.Theme--black, .Theme--white) .usage-disk:not(.sys):not(.mm) > span:first-child {
+    position: absolute;
+    left: 0;
+    top: auto;
+    bottom: 0;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--g-accent);
+    box-shadow: none;
+}
+:root:is(.Theme--black, .Theme--white) .usage-disk:not(.sys):not(.mm) > span:last-child {
+    position: static;
+    top: 0;
+    padding: 0;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--g-text);
+    background: none;
+}
+:root:is(.Theme--black, .Theme--white) :is(.usage-disk.sys, .usage-disk.mm) { background: var(--g-track); border-radius: 3px; overflow: hidden; }
+:root:is(.Theme--black, .Theme--white) :is(.usage-disk.sys, .usage-disk.mm) > span:first-child { background: var(--g-accent); border-radius: 3px; }
+:root:is(.Theme--black, .Theme--white) .usage-disk > span.greenbar { background: var(--g-green) !important; }
+:root:is(.Theme--black, .Theme--white) .usage-disk > span.orangebar { background: var(--g-orange) !important; }
+:root:is(.Theme--black, .Theme--white) .usage-disk > span.redbar { background: var(--g-red) !important; }
+
+:root:is(.Theme--black, .Theme--white) .usage-bar {
+    float: none;
+    display: inline-flex;
+    align-items: center;
+    width: 140px;
+    height: 6px;
+    line-height: 6px;
+    margin: 0 44px 0 12px;
+    padding: 0;
+    position: relative;
+    border: 0;
+    border-radius: 3px;
+    background: var(--g-track);
+    box-shadow: none;
+    overflow: visible;
+}
+:root:is(.Theme--black, .Theme--white) .usage-bar > span {
+    position: relative;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--g-accent);
+    box-shadow: none;
+    font-size: 0;
+    color: transparent;
+}
+/* The percentage text moves beside the track (glass.js copies it into --g-usage-label) */
+:root:is(.Theme--black, .Theme--white) .usage-bar::after {
+    content: var(--g-usage-label, "");
+    position: absolute;
+    left: calc(100% + 8px);
+    font-size: 12px;
+    line-height: 12px;
+    font-weight: 600;
+    color: var(--g-dim);
+}
+:root:is(.Theme--black, .Theme--white) .usage-bar > span.orangebar { background: var(--g-orange); }
+:root:is(.Theme--black, .Theme--white) .usage-bar > span.redbar { background: var(--g-red); }
+
+/* Settings / Tools icon grids */
+:root:is(.Theme--black, .Theme--white) div.Panel a {
+    border-radius: var(--g-r-md);
+    transition: background .2s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) div.Panel a:hover { background: var(--g-fill); }
+
+/* Help / notice boxes */
+:root:is(.Theme--black, .Theme--white) blockquote.inline_help,
+:root:is(.Theme--black, .Theme--white) .notice {
+    border: 0;
+    border-radius: var(--g-r-md);
+    background: var(--g-group);
+    color: var(--g-text);
+    padding: 12px 16px;
+}
+
+/* ======================================================================
+   5. Controls — buttons, inputs, selects, switches, checkboxes
+   ====================================================================== */
+:root:is(.Theme--black, .Theme--white) :is(input[type=button], input[type=reset], input[type=submit], button:not(.unapi button), a.button) {
+    font-family: var(--g-font);
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 36px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: var(--g-r-full);
+    background: var(--g-fill);
+    color: var(--g-text);
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: 0;
+    cursor: pointer;
+    transition: background .2s var(--g-ease), transform .15s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) :is(input[type=button], input[type=reset], input[type=submit], button:not(.unapi button), a.button):hover {
+    background: var(--g-fill-hover);
+    color: var(--g-text);
+}
+:root:is(.Theme--black, .Theme--white) :is(input[type=button], input[type=submit], button:not(.unapi button)):active { transform: scale(.97); }
+
+/* Icon-only buttons (Font Awesome / Unraid icon font): keep the icon font, no pill */
+:root:is(.Theme--black, .Theme--white) :is(button, a.button):is(.fa, [class^="fa-"], [class*=" fa-"], [class^="icon-"], [class*=" icon-"]),
+:root:is(.Theme--black, .Theme--white) :is(button, a.button):has(> :is(i, span):is(.fa, [class^="fa-"], [class*=" fa-"], [class^="icon-"], [class*=" icon-"]):only-child) {
+    font-family: revert;
+    min-height: 0;
+    padding: 6px;
+    background: transparent;
+    color: var(--g-dim);
+    border-radius: 50%;
+}
+:root:is(.Theme--black, .Theme--white) :is(button, a.button):is(.fa, [class^="fa-"], [class*=" fa-"], [class^="icon-"], [class*=" icon-"]):hover,
+:root:is(.Theme--black, .Theme--white) :is(button, a.button):has(> :is(i, span):is(.fa, [class^="fa-"], [class*=" fa-"], [class^="icon-"], [class*=" icon-"]):only-child):hover {
+    background: var(--g-fill);
+    color: var(--g-text);
+}
+
+/* Primary: Apply, Done, Add, Create, Start */
+:root:is(.Theme--black, .Theme--white) :is(input[value="Apply"], input[value="Done"], input[value="Add"], input[value="Create"], input[value="Add Share"], input[value="Add User"], input[value="Add Container"], input[value="Add VM"], input[value="Start"], input[value="Update"], input[name="#apply"], input[type=submit]):not([disabled]):not([value="Default"]):not([value="Reset"]) {
+    background: var(--g-accent);
+    color: var(--g-on-accent);
+    font-weight: 600;
+}
+:root:is(.Theme--black, .Theme--white) :is(input[value="Apply"], input[value="Done"], input[value="Add"], input[value="Create"], input[value="Start"], input[type=submit]):not([disabled]):hover {
+    background: color-mix(in srgb, var(--g-accent) 85%, #000);
+    color: var(--g-on-accent);
+}
+/* Destructive: Stop, Delete, Remove, Format, Reboot, Shutdown */
+:root:is(.Theme--black, .Theme--white) :is(input[value="Stop"], input[value="Delete"], input[value="Remove"], input[value="Format"], input[value="Reboot"], input[value="Shutdown"], input[value="Power down"]):not([disabled]) {
+    background: var(--g-red);
+    color: #fff;
+    font-weight: 600;
+}
+:root:is(.Theme--black, .Theme--white) :is(input[type=button], input[type=submit], button)[disabled] {
+    opacity: .4;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* Text inputs and selects: filled fields */
+:root:is(.Theme--black, .Theme--white) :is(input[type=text], input[type=password], input[type=number], input[type=email], input[type=url], input[type=search], input[type=date], select, textarea) {
+    font-family: var(--g-font);
+    font-size: 14px;
+    color: var(--g-text);
+    background-color: var(--g-input);
+    border: 0;
+    border-radius: var(--g-r-sm);
+    padding: 8px 12px;
+    min-height: 36px;
+    box-shadow: none;
+    outline: none;
+    transition: box-shadow .2s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) :is(input[type=text], input[type=password], input[type=number], input[type=email], input[type=url], input[type=search], select, textarea):focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--g-accent) 35%, transparent);
+}
+:root:is(.Theme--black, .Theme--white) select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 12px 12px;
+}
+:root:is(.Theme--black, .Theme--white) :is(input, select, textarea)[disabled] { opacity: .5; }
+
+/* Placeholders: faint label colour, not the link blue */
+:root:is(.Theme--black, .Theme--white) :is(input, textarea)::placeholder { color: var(--g-faint); opacity: 1; }
+
+/* Checkboxes and radios take the accent */
+:root:is(.Theme--black, .Theme--white) :is(input[type=checkbox], input[type=radio]) { accent-color: var(--g-accent); }
+
+/* Unraid's ON/OFF switches (switchButton) as pill switches */
+:root:is(.Theme--black, .Theme--white) .switch-button-background {
+    width: 51px !important;
+    height: 31px !important;
+    border-radius: var(--g-r-full) !important;
+    border: 0 !important;
+    background: var(--g-fill) !important;
+    transition: background .25s var(--g-ease);
+}
+:root:is(.Theme--black, .Theme--white) .switch-button-background.checked { background: var(--g-green) !important; }
+:root:is(.Theme--black, .Theme--white) .switch-button-button {
+    width: 27px !important;
+    height: 27px !important;
+    top: 2px !important;
+    border-radius: 50% !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .15), 0 1px 1px rgba(0, 0, 0, .16) !important;
+}
+:root:is(.Theme--black, .Theme--white) .switch-button-label { color: var(--g-dim); font-size: 13px; white-space: nowrap; }
+/* Inside tables (Docker / VM autostart) the switch alone shows the state */
+:root:is(.Theme--black, .Theme--white) :is(table, .TableContainer) .switch-button-label { display: none !important; }
+
+/* ======================================================================
+   6. Overlays — dialogs, menus, tooltips, notifications
+   ====================================================================== */
+/* SweetAlert dialogs → glass alert. Wide enough for info dialogs (System Information) and CA's
+   progress pop-up. Centred with left/top 50% + translate (as Unraid 7.4 does); any margin the
+   script sets inline is cancelled so the dialog is centred on every Unraid version. */
+:root:is(.Theme--black, .Theme--white) .sweet-alert {
+    left: 50% !important;
+    top: 50% !important;
+    margin: 0 !important;
+    transform: translate(-50%, -50%) !important;
+}
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert, .swal-modal) {
+    box-sizing: border-box;
+    width: min(520px, calc(100vw - 32px));
+    max-width: none;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+    padding: 22px 20px 18px;
+    border-radius: var(--g-r-xl);
+    background: var(--g-glass-strong);
+    border: 1px solid var(--g-glass-edge);
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-text);
+}
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert, .swal-modal) :is(img, svg, canvas, table, pre) { max-width: 100%; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert, .swal-modal) :is(h2, .swal-title, .title) { background: transparent !important; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert, .swal-modal) table { margin: 0 auto; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert, .swal-modal) td { white-space: normal; word-break: break-word; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert h2, .swal-title) { font-size: 17px; font-weight: 600; color: var(--g-text); margin: 8px 0 4px; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert p, .swal-text) { font-size: 14px; color: var(--g-dim); line-height: 1.4; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert .sa-button-container, .swal-footer) {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    margin-top: 14px;
+}
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button, .swal-button) {
+    width: 100%;
+    margin: 0;
+    padding: 13px;
+    border-radius: var(--g-r-full);
+    font-size: 15px;
+    box-shadow: none !important;
+}
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.confirm, .swal-button--confirm) { background: var(--g-accent); color: #fff; font-weight: 600; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.cancel, .swal-button--cancel) { background: var(--g-fill); color: var(--g-text); }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-overlay, .swal-overlay) { background: rgba(0, 0, 0, .25); backdrop-filter: blur(4px); }
+
+/* jQuery UI dialogs (Docker/VM logs, editors) */
+:root:is(.Theme--black, .Theme--white) .ui-dialog {
+    border-radius: var(--g-r-lg);
+    border: 1px solid var(--g-glass-edge) !important;
+    background: var(--g-glass-strong) !important;
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    overflow: hidden;
+}
+
+/* Click menus (Docker / VM context menus) */
+:root:is(.Theme--black, .Theme--white) :is(.dropdown-menu, ul.context-menu, #dropdown-context, .dropdown-context) {
+    padding: 6px;
+    border-radius: var(--g-r-md);
+    border: 1px solid var(--g-glass-edge);
+    background: var(--g-glass-strong);
+    box-shadow: var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+}
+:root:is(.Theme--black, .Theme--white) :is(.dropdown-menu, .dropdown-context) li > a {
+    border-radius: 10px;
+    padding: 8px 12px;
+    color: var(--g-text);
+}
+:root:is(.Theme--black, .Theme--white) :is(.dropdown-menu, .dropdown-context) li > a:hover { background: var(--g-fill); color: var(--g-text); }
+
+/* Tooltips */
+:root:is(.Theme--black, .Theme--white) .tooltipster-sidetip .tooltipster-box {
+    border-radius: var(--g-r-sm);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+}
+
+/* Status colours used across Main / Docker / VMs */
+:root:is(.Theme--black, .Theme--white) :is(.green-text, .green) { color: var(--g-green); }
+:root:is(.Theme--black, .Theme--white) :is(.orange-text, .orange) { color: var(--g-orange); }
+:root:is(.Theme--black, .Theme--white) :is(.red-text, .red) { color: var(--g-red); }
+
+/* ======================================================================
+   6b. Unraid 7 components (Unraid API settings, Connect, notifications): Tailwind-styled Vue
+       components. Gradient brand buttons become the accent pill; outlined buttons become fills.
+   ====================================================================== */
+:root:is(.Theme--black, .Theme--white) .unapi :is(button, a)[class*="from-"] {
+    background: var(--g-accent) !important;
+    background-image: none !important;
+    color: #fff !important;
+    border: 0 !important;
+    border-radius: var(--g-r-full) !important;
+    box-shadow: none !important;
+}
+:root:is(.Theme--black, .Theme--white) .unapi :is(button, a)[class*="from-"]:hover { background: color-mix(in srgb, var(--g-accent) 85%, #000) !important; }
+:root:is(.Theme--black, .Theme--white) .unapi button:not([role=switch]):not([role=checkbox]):not([role=tab]):not([role=combobox]):not([class*="from-"]):is([class*="border-input"], [class*="bg-background"], [class*="outline"]) {
+    background: var(--g-fill) !important;
+    border: 0 !important;
+    border-radius: var(--g-r-full) !important;
+    color: var(--g-text) !important;
+    box-shadow: none !important;
+}
+:root:is(.Theme--black, .Theme--white) .unapi button:not([role=switch]):not([role=checkbox]):not([role=tab]):not([role=combobox]):not([class*="from-"]):is([class*="border-input"], [class*="bg-background"], [class*="outline"]):hover { background: var(--g-fill-hover) !important; }
+:root:is(.Theme--black, .Theme--white) .unapi :is([class*="rounded-lg"], [class*="rounded-md"], [class*="rounded-xl"]):is([class*="border"]):not(button):not(input):not([role]) {
+    border-radius: var(--g-r-lg) !important;
+    border-color: var(--g-glass-edge) !important;
+    background-color: var(--g-glass) !important;
+    box-shadow: none !important;
+}
+:root:is(.Theme--black, .Theme--white) .unapi :is(input, select, textarea, [role=combobox]) { border-radius: var(--g-r-sm) !important; border-color: transparent !important; background-color: var(--g-input) !important; }
+
+/* Plugin content in iframes / white panels (e.g. 45Drives Drive Map) keeps its own colours,
+   but gets the card shape */
+:root:is(.Theme--black, .Theme--white) #displaybox :is(iframe:not(#progressFrame)) { border-radius: var(--g-r-lg); }
+
+/* ======================================================================
+   7. Theme switch button (added by glass.js) and reduced transparency
+   ====================================================================== */
+#glass-mode-toggle#glass-mode-toggle {
+    width: 34px; min-width: 34px; max-width: 34px; height: 34px; min-height: 0; padding: 0; flex: 0 0 34px;
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0 6px;
+    border: 0; border-radius: 50%;
+    background: var(--g-fill);
+    color: var(--g-text);
+    cursor: pointer;
+}
+#glass-mode-toggle#glass-mode-toggle:hover { background: var(--g-fill-hover); }
+#glass-mode-toggle svg { width: 17px; height: 17px; }
+
+/* Settings → "Reduce transparency", and the OS-level accessibility preference */
+:root.glass-solid,
+:root.glass-solid * { --g-blur: none; }
+:root.glass-solid.Theme--white:not(.glass-dark), :root.glass-solid.glass-light { --g-glass: #FFFFFF; --g-glass-strong: #FFFFFF; --g-group: #F2F2F7; }
+:root.glass-solid.Theme--black:not(.glass-light), :root.glass-solid.glass-dark { --g-glass: #1C1C1E; --g-glass-strong: #2C2C2E; --g-group: #2C2C2E; }
+@media (prefers-reduced-transparency: reduce) {
+    :root:is(.Theme--black, .Theme--white) { --g-blur: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    :root:is(.Theme--black, .Theme--white) * { transition: none !important; }
+}
