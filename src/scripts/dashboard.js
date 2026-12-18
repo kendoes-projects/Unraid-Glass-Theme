@@ -7,26 +7,29 @@
   'use strict';
   if (!document.documentElement.classList.contains('glass-on')) return;
 
-  function token(name, fallback) {
-    var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-    return v || fallback;
-  }
+  const { onReady, coalesce } = window.GLASS.ui;
+  let current;
+  let context;
+
   function rgba(color, alpha) {
     // Resolve any CSS colour to rgba() with the given alpha, via a canvas
-    var c = document.createElement('canvas').getContext('2d');
-    c.fillStyle = color;
-    var hex = c.fillStyle; // #rrggbb or rgba(...)
+    if (!context) context = document.createElement('canvas').getContext('2d');
+    if (!context) return color;
+    context.fillStyle = color;
+    const hex = context.fillStyle; // #rrggbb or rgba(...)
     if (hex.charAt(0) === '#') {
-      var n = parseInt(hex.slice(1), 16);
+      const n = parseInt(hex.slice(1), 16);
       return 'rgba(' + (n >> 16 & 255) + ',' + (n >> 8 & 255) + ',' + (n & 255) + ',' + alpha + ')';
     }
     return hex.replace(/rgba?\(([^)]+)\)/, function (m, p) {
-      var a = p.split(',').slice(0, 3).join(',');
+      const a = p.split(',').slice(0, 3).join(',');
       return 'rgba(' + a + ',' + alpha + ')';
     });
   }
 
   function palette() {
+    const style = getComputedStyle(document.documentElement);
+    const token = (name, fallback) => style.getPropertyValue(name).trim() || fallback;
     return {
       accent: token('--g-accent', '#0a84ff'),
       track: token('--g-track', 'rgba(120,120,128,.2)'),
@@ -40,20 +43,24 @@
   }
 
   // iOS-ish extra slice colours for RAM breakdown (hook scripts can add slices)
-  var EXTRA = ['#ff9f0a', '#ffd60a', '#ff453a', '#ff6482', '#bf5af2', '#5e5ce6', '#30d158', '#64d2ff', '#40c8e0', '#ac8e68'];
+  const EXTRA = ['#ff9f0a', '#ffd60a', '#ff453a', '#ff6482', '#bf5af2', '#5e5ce6', '#30d158', '#64d2ff', '#40c8e0', '#ac8e68'];
 
   function apply() {
-    var p = palette();
+    const p = palette();
+    current = p;
     if (Array.isArray(window.colors)) {
       window.colors[0] = p.accent;
       window.colors[1] = p.track;
-      for (var i = 2; i < window.colors.length; i++) window.colors[i] = EXTRA[(i - 2) % EXTRA.length];
+      for (let i = 2; i < window.colors.length; i++) window.colors[i] = EXTRA[(i - 2) % EXTRA.length];
     }
     if (typeof window.fontColor === 'function' && !window.fontColor.__glass) {
-      var orig = window.fontColor;
-      var f = function (l, t1, t2) {
-        var c = orig(l, t1, t2), q = palette();
-        return c === '#f0000c' ? q.red : c === '#e68a00' ? q.orange : q.text;
+      const orig = window.fontColor;
+      // Unraid calls this for every reading. Reuse the latest theme colors.
+      const f = function (level, warning, critical) {
+        const color = orig(level, warning, critical);
+        if (color === '#f0000c') return current.red;
+        if (color === '#e68a00') return current.orange;
+        return current.text;
       };
       f.__glass = true;
       window.fontColor = f;
@@ -64,7 +71,7 @@
 
   function restyleChart(chart, lines, p) {
     if (!chart || !chart.options) return;
-    var o = chart.options;
+    const o = chart.options;
     o.grid = o.grid || {};
     o.grid.strokeStyle = p.sep;
     o.grid.fillStyle = 'transparent';
@@ -77,7 +84,7 @@
     o.labels.fontSize = 11;
     o.interpolation = 'bezier';
     (chart.seriesSet || []).forEach(function (s, i) {
-      var col = lines[i % lines.length];
+      const col = lines[i % lines.length];
       s.options.strokeStyle = col;
       s.options.lineWidth = 2;
       s.options.fillStyle = rgba(col, i === 0 ? 0.14 : 0.08);
@@ -87,9 +94,8 @@
   function start() {
     apply();
     // Re-colour when the mode or accent changes (class/style on <html>)
-    new MutationObserver(function () { setTimeout(apply, 30); })
+    new MutationObserver(coalesce(apply, 30))
       .observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] });
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  onReady(start);
 })();

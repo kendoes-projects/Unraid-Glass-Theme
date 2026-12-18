@@ -5,7 +5,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[1] / "src"
 BUNDLES = {
     "scripts/glass.bundle.js": [
-        "scripts/glass.js", "scripts/layout.js", "scripts/palette.js",
+        "scripts/ui.js", "scripts/glass.js", "scripts/layout.js", "scripts/palette.js",
     ],
     "styles/glass.bundle.css": [
         "styles/glass.css", "styles/layout.css", "styles/material.css", "styles/ui-icons.css",

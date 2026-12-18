@@ -245,7 +245,7 @@
    ====================================================================== */
 :root.glass-on #displaybox .glass-wall-picker { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 6px; }
 :root.glass-on #displaybox .glass-wall-picker .gw-swatch {
-    width: 74px; height: 50px; padding: 0; margin: 0 !important; min-width: 0 !important;
+    width: 74px; height: 50px; margin: 0 !important; min-width: 0 !important;
     border-radius: 12px !important; border: 2px solid transparent !important; cursor: pointer;
     box-shadow: var(--g-shadow) !important; background-size: cover !important; position: relative;
     font-size: 10px !important; font-weight: 600; color: #fff !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .5);
@@ -312,6 +312,14 @@
 :root.glass-on .switch-button-background { margin: 0 8px !important; }
 :root.glass-on :is(table, .TableContainer) .switch-button-background { margin-left: 0 !important; }
 
+/* Switch knob: Unraid's script moves it only 13 px (made for its 25 px switch), which left it
+   in the middle of the 51 px iOS switch. Position it from the on/off state instead. */
+:root.glass-on .switch-button-background .switch-button-button {
+    left: 2px !important;
+    transition: left .25s var(--g-ease, ease);
+}
+:root.glass-on .switch-button-background.checked .switch-button-button { left: 22px !important; }
+
 /* Docker / VM autostart: switch, then "wait [ 0 ]" on one line under it, both left-aligned */
 :root.glass-on #docker_containers td span[id$="-wait"] {
     float: none !important;
@@ -342,15 +350,13 @@
 :root.glass-on .glass-opgroup p:empty { display: none; }
 :root.glass-on .glass-opgroup table.array_status {
     background: transparent !important;
-    background-image: none !important;
-    box-shadow: none !important;
+    box-shadow: inset 0 1px 0 var(--g-sep) !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     border-radius: 0 !important;
     margin: 0 !important;
 }
-/* hairline between groups (not above the first) */
-:root.glass-on .glass-opgroup table.array_status { box-shadow: inset 0 1px 0 var(--g-sep) !important; }
+/* Skip the divider above the first group. */
 :root.glass-on .glass-opgroup > :first-child:is(table, form) :is(table.array_status),
 :root.glass-on .glass-opgroup > table.array_status:first-child { box-shadow: none !important; }
 :root.glass-on .glass-opgroup table.array_status td { border: 0 !important; padding-top: 10px; padding-bottom: 10px; vertical-align: middle; }
@@ -364,11 +370,3 @@
 :root.glass-on #displaybox pre { overflow-x: auto; }
 :root.glass-on #displaybox dl > dd { min-width: 0; overflow-wrap: break-word; }
 :root.glass-on #displaybox form:has(> dl) { overflow: hidden; }
-
-/* Switch knob: Unraid's script moves it only 13 px (made for its 25 px switch), which left it
-   in the middle of the 51 px iOS switch. Position it from the on/off state instead. */
-:root.glass-on .switch-button-background .switch-button-button {
-    left: 2px !important;
-    transition: left .25s var(--g-ease, ease);
-}
-:root.glass-on .switch-button-background.checked .switch-button-button { left: 22px !important; }
