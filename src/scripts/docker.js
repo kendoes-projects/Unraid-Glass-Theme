@@ -1,193 +1,272 @@
-/* Glass Theme — Docker.
- * 1. Docker tab: visible actions on every container (WebUI, Update, Start/Stop, Restart, Edit, Logs,
- *    and "⋯" for Unraid's full menu), calling the same functions as that menu.
- * 2. Docker tab: a toolbar with a name filter and All / Running / Stopped / Updates chips with counts.
- * 3. Docker tab and Dashboard: containers in the command palette (WebUI, logs, restart, start/stop, edit).
- * Everything is re-applied when Unraid reloads the list.
- */
+/* Glass Theme — Docker actions and filters. The Dashboard only needs the palette source. */
 (function () {
   'use strict';
-  var FILTER_KEY = 'glass_docker_filter';
+  const { icon, onReady, coalesce } = window.GLASS.ui;
+  const FILTER_KEY = 'glass_docker_filter';
+  const TRIGGER = '[onclick*="addDockerContainerContext"]';
+  const CHIPS = { all: 'All', running: 'Running', stopped: 'Stopped', updates: 'Updates' };
 
-  function icon(name) { return '<i class="gi gi-' + name + '" aria-hidden="true"></i>'; }
-
-  /* Parses the argument list of addDockerContainerContext('a','b',0,true,...) without eval. */
-  function parseArgs(src) {
-    var m = /addDockerContainerContext\(([\s\S]*)\)\s*;?\s*$/.exec(src || '');
-    if (!m) return null;
-    var s = m[1], out = [], i = 0;
-    while (i < s.length) {
-      var c = s[i];
-      if (c === "'" || c === '"') {
-        var q = c, v = '';
-        i++;
-        while (i < s.length && s[i] !== q) { if (s[i] === '\\' && i + 1 < s.length) { i++; } v += s[i]; i++; }
-        out.push(v); i++;
-      } else if (/[\w.-]/.test(c)) {
-        var t = '';
-        while (i < s.length && /[\w.-]/.test(s[i])) t += s[i++];
-        out.push(t === 'true' ? true : t === 'false' ? false : isNaN(+t) ? t : +t);
-      } else i++;
+  // Read the literal arguments in Unraid's menu handler without evaluating any code.
+  function parseArgs(source) {
+    const match = /addDockerContainerContext\(([\s\S]*)\)\s*;?\s*$/.exec(source || '');
+    if (!match) return null;
+    const args = [];
+    const input = match[1];
+    let i = 0;
+    while (i < input.length) {
+      const ch = input[i++];
+      if (ch === "'" || ch === '"') {
+        let value = '';
+        while (i < input.length && input[i] !== ch) {
+          if (input[i] === '\\') i++;
+          if (i >= input.length) return null;
+          value += input[i++];
+        }
+        if (input[i++] !== ch) return null;
+        args.push(value);
+      } else if (/[\w.-]/.test(ch)) {
+        const start = i - 1;
+        while (i < input.length && /[\w.-]/.test(input[i])) i++;
+        const token = input.slice(start, i);
+        if (token === 'true' || token === 'false') args.push(token === 'true');
+        else if (token === 'null' || token === 'undefined') args.push(null);
+        else args.push(token);
+      }
     }
-    return out;
+    return args;
   }
 
-  /* One container's data from its menu trigger. */
   function info(trigger) {
-    var a = parseArgs(trigger.getAttribute('onclick'));
-    if (!a) return null;
-    var webui = a[7] || '';
-    return { name: String(a[0]), template: a[2], started: !!a[3], paused: !!a[4], update: a[5] == 1,
-      webui: /\[(IP|PORT)/.test(webui) || webui === '#' ? '' : webui, shell: a[9] || 'sh', id: a[10], trigger: trigger };
+    const args = parseArgs(trigger.getAttribute('onclick'));
+    if (!args || !args[0] || args.length < 6) return null;
+    const [name, , template, started, paused, update, , url = '', , , id] = args;
+    const enabled = flag => flag === true || flag === '1' || flag === 'true';
+    return {
+      name, template, id, trigger,
+      started: enabled(started),
+      paused: enabled(paused),
+      update: enabled(update),
+      webui: typeof url === 'string' && !/\[(IP|PORT)/.test(url) && url !== '#' ? url : ''
+    };
   }
 
-  var act = {
-    webui: function (c) { window.open(c.webui, '_blank', 'noopener'); },
-    update: function (c) { window.updateContainer(c.name); },
-    start: function (c) { window.eventControl({ action: 'start', container: c.id }, 'loadlist'); },
-    stop: function (c) { window.eventControl({ action: 'stop', container: c.id }, 'loadlist'); },
-    resume: function (c) { window.eventControl({ action: 'resume', container: c.id }, 'loadlist'); },
-    restart: function (c) { window.eventControl({ action: 'restart', container: c.id }, 'loadlist'); },
-    edit: function (c) { window.editContainer(c.name, c.template); },
-    logs: function (c) { window.openTerminal('docker', c.name, '.log'); },
-    console: function (c) { window.openTerminal('docker', c.name, c.shell); }
-  };
-  function can(fn) { return typeof window[fn] === 'function'; }
+  // Keys are also part of saved palette IDs. Both views call Unraid's own helpers.
+  function actionsFor(c) {
+    const actions = {};
+    const running = c.started && !c.paused;
+    const control = action => () => window.eventControl({ action, container: c.id }, 'loadlist');
+    if (running && c.webui) {
+      actions.web = {
+        glyph: 'webui', label: 'WebUI', cls: 'gd-primary', title: 'Open ' + c.name + ' WebUI',
+        command: 'open WebUI', run: () => window.open(c.webui, '_blank', 'noopener')
+      };
+    }
+    if (c.update && typeof window.updateContainer === 'function') {
+      actions.up = {
+        glyph: 'update', label: 'Update', cls: 'gd-update', title: 'Update ' + c.name,
+        command: 'update', run: () => window.updateContainer(c.name)
+      };
+    }
+    if (c.id && typeof window.eventControl === 'function') {
+      if (c.started) {
+        actions.stop = { glyph: 'stop', title: 'Stop ' + c.name, command: 'stop', run: control('stop') };
+        if (c.paused) actions.resume = { glyph: 'play', title: 'Resume ' + c.name, run: control('resume') };
+        else actions.rst = { glyph: 'restart', title: 'Restart ' + c.name, command: 'restart', run: control('restart') };
+      } else {
+        actions.start = { glyph: 'play', title: 'Start ' + c.name, command: 'start', run: control('start') };
+      }
+    }
+    if (c.template && typeof window.editContainer === 'function') {
+      actions.edit = {
+        glyph: 'edit', title: 'Edit ' + c.name, command: 'edit',
+        run: () => window.editContainer(c.name, c.template)
+      };
+    }
+    if (typeof window.openTerminal === 'function') {
+      actions.log = {
+        glyph: 'logs', title: 'Logs for ' + c.name, command: 'logs',
+        run: () => window.openTerminal('docker', c.name, '.log')
+      };
+    }
+    actions.more = { glyph: 'more', title: 'More for ' + c.name, run: () => c.trigger.click() };
+    return actions;
+  }
 
-  function button(cls, label, glyph, onClick, title) {
-    var b = document.createElement('button');
+  function paletteSource() {
+    const seen = new Set();
+    const items = [];
+    for (const trigger of document.querySelectorAll(TRIGGER)) {
+      const c = info(trigger);
+      if (!c || seen.has(c.name)) continue;
+      seen.add(c.name);
+      const actions = actionsFor(c);
+      for (const key of ['web', 'log', 'rst', 'stop', 'start', 'up', 'edit']) {
+        const action = actions[key];
+        if (!action) continue;
+        items.push({
+          id: 'ct-' + key + ':' + c.name,
+          title: c.name + ': ' + action.command,
+          group: 'Containers',
+          keywords: 'docker container app',
+          glyph: icon(action.glyph),
+          run: action.run
+        });
+      }
+    }
+    return items;
+  }
+
+  function button(action) {
+    const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'gd-btn ' + cls;
-    b.innerHTML = glyph + (label ? '<span>' + label + '</span>' : '');
-    b.title = title || label;
-    b.setAttribute('aria-label', title || label);
-    b.addEventListener('click', function (ev) { ev.preventDefault(); ev.stopPropagation(); onClick(ev); });
+    b.className = 'gd-btn';
+    if (action.cls) b.classList.add(action.cls);
+    b.innerHTML = icon(action.glyph);
+    if (action.label) b.appendChild(document.createElement('span')).textContent = action.label;
+    b.title = action.title;
+    b.setAttribute('aria-label', action.title);
+    b.addEventListener('click', ev => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      action.run();
+    });
     return b;
   }
 
-  /* ---- Row actions ---------------------------------------------------------------------------- */
-  function enhanceRows() {
-    var rows = document.querySelectorAll('#docker_containers tbody tr');
-    Array.prototype.forEach.call(rows, function (tr) {
-      var cell = tr.querySelector('td.ct-name');
-      if (!cell) return;
-      var trigger = cell.querySelector('[onclick*="addDockerContainerContext"]');
-      var c = trigger && info(trigger);
-      if (!c) return;
-      tr.dataset.glassName = c.name.toLowerCase();
-      tr.dataset.glassState = c.paused ? 'paused' : c.started ? 'running' : 'stopped';
-      tr.dataset.glassUpdate = c.update ? '1' : '0';
-      if (cell.querySelector('.gd-actions')) return;
-      var bar = document.createElement('div');
-      bar.className = 'gd-actions';
-      if (c.webui && c.started && !c.paused) bar.appendChild(button('gd-primary', 'WebUI', icon('webui'), function () { act.webui(c); }, 'Open ' + c.name + ' WebUI'));
-      if (c.update && can('updateContainer')) bar.appendChild(button('gd-update', 'Update', icon('update'), function () { act.update(c); }, 'Update ' + c.name));
-      if (can('eventControl') && c.id) {
-        if (c.started) bar.appendChild(button('', '', icon(c.paused ? 'play' : 'stop'), function () { (c.paused ? act.resume : act.stop)(c); }, (c.paused ? 'Resume ' : 'Stop ') + c.name));
-        else bar.appendChild(button('', '', icon('play'), function () { act.start(c); }, 'Start ' + c.name));
-        if (c.started && !c.paused) bar.appendChild(button('', '', icon('restart'), function () { act.restart(c); }, 'Restart ' + c.name));
-      }
-      if (c.template && can('editContainer')) bar.appendChild(button('', '', icon('edit'), function () { act.edit(c); }, 'Edit ' + c.name));
-      if (can('openTerminal')) bar.appendChild(button('', '', icon('logs'), function () { act.logs(c); }, 'Logs for ' + c.name));
-      bar.appendChild(button('', '', icon('more'), function () { c.trigger.click(); }, 'More for ' + c.name));
-      var outer = cell.querySelector('.outer') || cell.firstChild;
-      cell.insertBefore(bar, outer ? outer.nextSibling : null);
-    });
+  function setRowHidden(row, hidden) {
+    row.classList.toggle('gd-hidden', hidden);
+    // The advanced view can add a details row immediately below the container.
+    const details = row.nextElementSibling;
+    if (details && !details.querySelector('td.ct-name')) details.classList.toggle('gd-hidden', hidden);
   }
 
-  /* ---- Toolbar: name filter and state chips ---------------------------------------------------- */
-  var state = (function () { try { return JSON.parse(sessionStorage.getItem(FILTER_KEY)) || {}; } catch (e) { return {}; } })();
-  state.q = state.q || '';
-  state.chip = state.chip || 'all';
-  function save() { try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(state)); } catch (e) {} }
+  // Unraid may replace a row or update its existing menu handler in place.
+  const rendered = new WeakMap();
+  function enhanceRow(cell) {
+    const row = cell.closest('tr');
+    const trigger = cell.querySelector(TRIGGER);
+    const source = trigger && trigger.getAttribute('onclick');
+    const old = rendered.get(cell);
+    if (old && old.trigger === trigger && old.source === source && cell.contains(old.bar)) return;
 
+    const existing = cell.querySelector('.gd-actions');
+    if (existing) existing.remove();
+    const c = trigger && info(trigger);
+    if (!c) {
+      rendered.delete(cell);
+      delete row.dataset.glassName;
+      delete row.dataset.glassState;
+      delete row.dataset.glassUpdate;
+      setRowHidden(row, false);
+      return;
+    }
+
+    row.dataset.glassName = c.name.toLowerCase();
+    row.dataset.glassState = c.paused ? 'paused' : c.started ? 'running' : 'stopped';
+    row.dataset.glassUpdate = c.update ? '1' : '0';
+
+    const actions = actionsFor(c);
+    const bar = document.createElement('div');
+    bar.className = 'gd-actions';
+    const power = actions.resume || actions.stop || actions.start;
+    for (const action of [actions.web, actions.up, power, actions.rst, actions.edit, actions.log, actions.more]) {
+      if (action) bar.appendChild(button(action));
+    }
+    const outer = cell.querySelector('.outer') || cell.firstChild;
+    const anchor = outer && outer.parentNode === cell ? outer.nextSibling : null;
+    cell.insertBefore(bar, anchor);
+    rendered.set(cell, { trigger, source, bar });
+  }
+
+  function loadFilter() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(FILTER_KEY)); } catch (e) {}
+    return {
+      q: typeof saved?.q === 'string' ? saved.q : '',
+      chip: Object.keys(CHIPS).includes(saved?.chip) ? saved.chip : 'all'
+    };
+  }
+
+  const state = loadFilter();
   function buildToolbar(table) {
-    if (document.getElementById('gd-toolbar')) return document.getElementById('gd-toolbar');
-    var bar = document.createElement('div');
+    const bar = document.createElement('div');
     bar.id = 'gd-toolbar';
     bar.innerHTML =
       '<label class="gd-search">' + icon('search') + '<input type="search" placeholder="Filter containers" aria-label="Filter containers" spellcheck="false"></label>' +
-      '<div class="gd-chips" role="group" aria-label="Show">' +
-        ['all:All', 'running:Running', 'stopped:Stopped', 'updates:Updates'].map(function (x) {
-          var p = x.split(':');
-          return '<button type="button" class="gd-chip" data-chip="' + p[0] + '" aria-pressed="false">' + p[1] + ' <span class="gd-count"></span></button>';
-        }).join('') +
-      '</div>';
-    var anchor = table.closest('.TableContainer, .glass-scroll') || table;
-    anchor.parentNode.insertBefore(bar, anchor);
-    var input = bar.querySelector('input');
+      '<div class="gd-chips" role="group" aria-label="Show"></div>';
+    const chips = bar.querySelector('.gd-chips');
+    const input = bar.querySelector('input');
+
+    function update() {
+      state.q = input.value;
+      try { sessionStorage.setItem(FILTER_KEY, JSON.stringify(state)); } catch (e) {}
+      applyFilter(table, bar);
+    }
     input.value = state.q;
-    input.addEventListener('input', function () { state.q = input.value; save(); applyFilter(); });
-    input.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { input.value = ''; state.q = ''; save(); applyFilter(); } });
-    bar.addEventListener('click', function (ev) {
-      var chip = ev.target.closest('.gd-chip');
-      if (!chip) return;
-      state.chip = chip.dataset.chip;
-      save();
-      applyFilter();
+    input.addEventListener('input', update);
+    input.addEventListener('keydown', ev => {
+      if (ev.key !== 'Escape') return;
+      input.value = '';
+      update();
     });
+    for (const [key, label] of Object.entries(CHIPS)) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'gd-chip';
+      chip.dataset.chip = key;
+      chip.innerHTML = label + ' <span class="gd-count"></span>';
+      chip.addEventListener('click', () => {
+        state.chip = key;
+        update();
+      });
+      chips.appendChild(chip);
+    }
+    const anchor = table.closest('.TableContainer, .glass-scroll') || table;
+    anchor.before(bar);
     return bar;
   }
 
-  function applyFilter() {
-    var bar = document.getElementById('gd-toolbar');
-    var rows = Array.prototype.filter.call(document.querySelectorAll('#docker_containers tbody tr'), function (tr) { return tr.dataset.glassName; });
-    var counts = { all: rows.length, running: 0, stopped: 0, updates: 0 };
-    var q = state.q.trim().toLowerCase();
-    rows.forEach(function (tr) {
-      var st = tr.dataset.glassState, up = tr.dataset.glassUpdate === '1';
-      if (st === 'running' || st === 'paused') counts.running++; else counts.stopped++;
-      if (up) counts.updates++;
-      var ok = (!q || tr.dataset.glassName.indexOf(q) >= 0) &&
-        (state.chip === 'all' || (state.chip === 'running' && st !== 'stopped') || (state.chip === 'stopped' && st === 'stopped') || (state.chip === 'updates' && up));
-      tr.classList.toggle('gd-hidden', !ok);
-      // Unraid keeps a details row (advanced view) right after some rows; hide it with its container.
-      var next = tr.nextElementSibling;
-      if (next && !next.dataset.glassName && !next.querySelector('td.ct-name')) next.classList.toggle('gd-hidden', !ok);
-    });
-    if (!bar) return;
-    Array.prototype.forEach.call(bar.querySelectorAll('.gd-chip'), function (chip) {
-      var on = chip.dataset.chip === state.chip;
-      chip.classList.toggle('active', on);
-      chip.setAttribute('aria-pressed', on ? 'true' : 'false');
-      chip.querySelector('.gd-count').textContent = counts[chip.dataset.chip];
-      chip.classList.toggle('gd-has-updates', chip.dataset.chip === 'updates' && counts.updates > 0);
-    });
-  }
-
-  /* ---- Containers in the command palette (Docker tab and Dashboard) ---------------------------- */
-  function paletteSource() {
-    var seen = {}, out = [];
-    Array.prototype.forEach.call(document.querySelectorAll('[onclick*="addDockerContainerContext"]'), function (t) {
-      var c = info(t);
-      if (!c || seen[c.name]) return;
-      seen[c.name] = 1;
-      var g = 'Containers', kw = 'docker container app';
-      if (c.webui && c.started && !c.paused) out.push({ id: 'ct-web:' + c.name, title: c.name + ': open WebUI', group: g, keywords: kw, glyph: icon('webui'), run: function () { act.webui(c); } });
-      if (can('openTerminal')) out.push({ id: 'ct-log:' + c.name, title: c.name + ': logs', group: g, keywords: kw, glyph: icon('logs'), run: function () { act.logs(c); } });
-      if (can('eventControl') && c.id) {
-        if (c.started && !c.paused) out.push({ id: 'ct-rst:' + c.name, title: c.name + ': restart', group: g, keywords: kw, glyph: icon('restart'), run: function () { act.restart(c); } });
-        out.push(c.started
-          ? { id: 'ct-stop:' + c.name, title: c.name + ': stop', group: g, keywords: kw, glyph: icon('stop'), run: function () { act.stop(c); } }
-          : { id: 'ct-start:' + c.name, title: c.name + ': start', group: g, keywords: kw, glyph: icon('play'), run: function () { act.start(c); } });
-      }
-      if (c.update && can('updateContainer')) out.push({ id: 'ct-up:' + c.name, title: c.name + ': update', group: g, keywords: kw, glyph: icon('update'), run: function () { act.update(c); } });
-      if (c.template && can('editContainer')) out.push({ id: 'ct-edit:' + c.name, title: c.name + ': edit', group: g, keywords: kw, glyph: icon('edit'), run: function () { act.edit(c); } });
-    });
-    return out;
+  function applyFilter(table, bar) {
+    const counts = { all: 0, running: 0, stopped: 0, updates: 0 };
+    const query = state.q.trim().toLowerCase();
+    for (const row of table.querySelectorAll('tbody tr[data-glass-name]')) {
+      // As in Unraid, paused containers are included in the running count.
+      const group = row.dataset.glassState === 'stopped' ? 'stopped' : 'running';
+      const update = row.dataset.glassUpdate === '1';
+      counts.all++;
+      counts[group]++;
+      if (update) counts.updates++;
+      const matches = state.chip === 'all' || state.chip === group || (state.chip === 'updates' && update);
+      const hidden = !matches || !row.dataset.glassName.includes(query);
+      setRowHidden(row, hidden);
+    }
+    for (const chip of bar.querySelectorAll('.gd-chip')) {
+      const key = chip.dataset.chip;
+      const active = key === state.chip;
+      chip.classList.toggle('active', active);
+      chip.setAttribute('aria-pressed', String(active));
+      const count = chip.querySelector('.gd-count');
+      if (count.textContent !== String(counts[key])) count.textContent = counts[key];
+      chip.classList.toggle('gd-has-updates', key === 'updates' && counts.updates > 0);
+    }
   }
 
   function start() {
     if (window.GlassPalette) window.GlassPalette.addSource(paletteSource);
-    var table = document.getElementById('docker_containers');
+    const table = document.getElementById('docker_containers');
     if (!table) return;
-    var run = function () { enhanceRows(); buildToolbar(table); applyFilter(); };
-    run();
-    var pending = null;
-    new MutationObserver(function () { if (!pending) pending = setTimeout(function () { pending = null; run(); }, 60); })
-      .observe(table, { childList: true, subtree: true });
+    const bar = buildToolbar(table);
+    function refresh() {
+      table.querySelectorAll('tbody td.ct-name').forEach(enhanceRow);
+      applyFilter(table, bar);
+    }
+    refresh();
+    const schedule = coalesce(refresh, 60);
+    new MutationObserver(records => {
+      // Ignore live CPU and memory text changes outside the name cell.
+      if (records.some(({ target }) => target.matches('table, tbody, tr') || target.closest('td.ct-name'))) schedule();
+    }).observe(table, { childList: true, subtree: true, attributeFilter: ['onclick'] });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  onReady(start);
 })();

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" class="Theme--white glass-on glass-layout-sidebar glass-side-collapsed glass-bg-ambient">
+<meta charset="utf-8">
+<title>Glass Theme test fixture</title>
+<link rel="stylesheet" href="../src/styles/glass.bundle.css">
+<style>* { transition: none !important; animation: none !important; }</style>
+<script>
+  // A small sample of the markup and callbacks supplied by Unraid. No server calls.
+  const tabs = ['Dashboard', 'Main', 'Shares', 'Settings', 'Plugins', 'Docker', 'VMs', 'Apps', 'Tools'];
+  window.GLASS = {
+    server: { name: 'Test & <demo>' },
+    palette: !location.search.includes('disabled'),
+    pages: tabs.map(t => ({ t, u: '/' + t, k: 'task' }))
+  };
+  window.calls = [];
+  window.addDockerContainerContext = name => calls.push('more ' + name);
+  window.eventControl = ({ action, container }) => calls.push(action + ' ' + container);
+  window.openTerminal = (_, name) => calls.push('logs ' + name);
+  window.editContainer = name => calls.push('edit ' + name);
+  window.updateContainer = name => calls.push('update ' + name);
+  window.open = url => calls.push('web ' + url);
+  window.colors = ['gray', 'gray'];
+  window.fontColor = value => value > 90 ? '#f0000c' : '#333333';
+  window.cpuchart = { options: {}, seriesSet: [{ options: {} }] };
+  sessionStorage.setItem('glass_docker_filter', '{"q":5,"chip":"unknown"}');
+  localStorage.setItem('glass_palette_recent', '{}');
+</script>
+<script defer src="../src/scripts/glass.bundle.js"></script>
+<script defer src="../src/scripts/dashboard.js"></script>
+<script defer src="../src/scripts/docker.js"></script>
+<body>
+<div id="header"><div id="UnraidHeader"></div></div>
+<div id="menu">
+  <div class="nav-tile" id="pages"></div>
+  <div class="nav-tile right">
+    <div class="nav-item util"><a title="Help" onclick="calls.push('help')">Help</a></div>
+    <div class="usage-bar"><span style="width:30%">30%</span></div>
+  </div>
+</div>
+<div id="displaybox" class="content">
+  <div class="TableContainer">
+    <table id="docker_containers"><tbody>
+      <tr><td class="ct-name"><a class="outer" onclick="addDockerContainerContext('Demo', '', 'tpl', true, false, 1, '', 'https://example.invalid/', '', '', 'a1')">Demo</a></td><td>CPU</td></tr>
+      <tr id="details"><td>Demo details</td></tr>
+      <tr><td class="ct-name"><a class="outer" onclick="addDockerContainerContext('Offline', '', 'tpl', 0, 0, 0, '', '#', '', '', 'b2')">Offline</a></td></tr>
+      <tr><td class="ct-name"><a class="outer" onclick="addDockerContainerContext('Paused', '', '', 1, 1, 0, '', '#', '', '', 'c3')">Paused</a></td></tr>
+    </tbody></table>
+  </div>
+</div>
+<script>
+  const pages = document.getElementById('pages');
+  for (const page of GLASS.pages) {
+    const item = document.createElement('div');
+    item.className = page.t === 'Docker' ? 'nav-item active' : 'nav-item';
+    const link = item.appendChild(document.createElement('a'));
+    link.href = page.u;
+    link.textContent = page.t;
+    pages.appendChild(item);
+  }
+</script>
+</body>
+</html>
