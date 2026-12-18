@@ -5,7 +5,7 @@ Aurora Theme plugin: it reshapes navigation and adds features (sidebar, command 
 tools, dashboard graphics, wallpapers), not just colours. Light and dark.
 
 - **Owner / author:** Ken-Lee Sterling
-- **Target server:** "Homeserver", Unraid 7.4.1, PHP 8.4, opened over plain HTTP at `http://homeserver.local`
+- **Development target** is Unraid 7.4.1 with PHP 8.4 over HTTP.
 - **Current build:** `Glass-Theme.plg` version **2026.11.26.1218** (minimum Unraid 7.2.0)
 - **Installed by:** Plugins → Install Plugin → the `.plg` file (all files are embedded in it). Then hard-refresh (Ctrl+Shift+R).
 - **Emergency off switch:** add `?glass=off` to any webGUI URL (cookie `glass_off`); `?glass=on` turns it back on.
@@ -16,11 +16,10 @@ tools, dashboard graphics, wallpapers), not just colours. Light and dark.
 
 ```
 glass-theme/
-├── build.py                    builds Glass-Theme.plg (version = YYYY.MM.DD.HHMM, changelog in CHANGES)
+├── build.py                    builds or checks bundles and Glass-Theme.plg
 ├── Glass-Theme.plg             the installable plugin (generated)
 ├── HANDOFF.md                  this file
-├── art/icon.svg                source of the plugin icon
-├── src/                        everything installed to /usr/local/emhttp/plugins/Glass-Theme/
+├── src/                        plugin sources and generated bundles
 │   ├── GlassTheme.page         loader: Menu="Buttons", runs in <head> of every page
 │   ├── GlassThemeSettings.page Settings → Utilities → Glass Theme
 │   ├── default.cfg             default settings
@@ -39,17 +38,21 @@ glass-theme/
 │   │   ├── login.css           login page
 │   │   └── glass.bundle.css    = glass + layout + material + ui-icons (generated, what is loaded)
 │   └── scripts/
+│       ├── ui.js               shared markup, shortcuts and event helpers
 │       ├── glass.js            light/dark toggle button in the header
 │       ├── layout.js           sidebar / top bar, priority overflow, table wrapping, button
 │       │                       classes, Apps fixes, Array Operation grouping
 │       ├── palette.js          command palette (Ctrl/Cmd+K or "/")
-│       ├── glass.bundle.js     = glass + layout + palette (generated, what is loaded)
+│       ├── glass.bundle.js     = ui + glass + layout + palette (generated)
 │       ├── docker.js           Docker page + Dashboard container tools (loaded on those pages)
 │       └── dashboard.js        iOS colours for rings and graphs (Dashboard only)
+├── tests/
+│   ├── test_build.py           packaging and reproducibility tests
+│   ├── browser.html            browser checks using a simulated webGUI
+│   └── fixture.html            sample markup and stubbed Unraid callbacks
 └── tools/
-    ├── bundle.py               builds the two bundles
-    ├── gen-icons.mjs           regenerates icons.css / ui-icons.css from lucide-static
-    └── sim/                    local test harness running the real Unraid webGUI (see §6)
+    ├── bundle.py               defines and renders the two bundles
+    └── plugin.plg.in           XML, release notes, install and remove scripts
 ```
 
 Settings file on the server: `/boot/config/plugins/Glass-Theme/Glass-Theme.cfg`.
@@ -91,7 +94,7 @@ Reference sources used during development (not shipped): `unraid/webgui` (master
 - **Layouts:** iPadOS-style sidebar (collapsible to an icon rail, auto-rail at 760–1099 px) or a one-row top bar with a "More" overflow menu. Server card, usage meter, quick-action icons.
 - **Light / dark / match Unraid theme**, sun/moon toggle in the header (cookie `glass_mode`). Accent colour, blur strength, "Reduce transparency" (solid) mode.
 - **Command palette** (Ctrl/Cmd+K or `/`): every page incl. plugin Settings/Tools pages, on-page tabs, Docker containers, quick actions; fuzzy search, recents. Other scripts can add sources with `GlassPalette.addSource(fn)`.
-- **Docker:** per-row buttons (WebUI, Update, Start/Stop/Resume, Restart, Edit, Logs, Console, ⋯), filter box + chips (All / Running / Stopped / Updates, with counts, remembered per tab), containers in the palette. The table fits its card: as space shrinks, LAN IP:Port, then Version, then Container IP, then Uptime step aside (container queries).
+- **Docker:** per-row buttons (WebUI, Update, Start/Stop/Resume, Restart, Edit, Logs, ⋯), filter box + chips (All / Running / Stopped / Updates, with counts, remembered per tab), containers in the palette. The table fits its card: as space shrinks, LAN IP:Port, then Version, then Container IP, then Uptime step aside (container queries).
 - **Dashboard:** Activity-style rings with a clear centre (masked copy of Unraid's gradient), iOS system colours with orange/red at the user's warning levels, smooth CPU/network graphs with a soft fill, tile headers that wrap instead of truncating, drop-downs that size to their text.
 - **Settings pages:** each form is an iOS grouped list on a glass card.
 - **Main:** Array Operation gathered into one card with dividers and equal-width buttons (`groupArrayOps()` in layout.js), device descriptions wrap.
@@ -129,37 +132,18 @@ New keys only need adding to `default.cfg`: `parse_plugin_cfg` merges defaults.
 
 ## 5. Build and release
 
-```bash
-cd glass-theme
-python3 tools/bundle.py     # rebuild glass.bundle.css / glass.bundle.js after editing CSS/JS
-python3 build.py            # bundles + writes Glass-Theme.plg (new version stamp, CHANGES text)
-bash /tmp/plgtest.sh        # install/uninstall test in a namespace (recreate if missing, see below)
-```
+Run `python3 build.py` from the repository root. The script builds the bundles from their sources and embeds those same bytes in the plugin. The default version comes from `VERSION` in `build.py`. Update the release notes in `tools/plugin.plg.in` before publishing a new version.
 
-- Add release notes at the top of `CHANGES` in `build.py` (`###{version}` heading; older notes under `###Earlier`).
-- Install script: copies files, creates the config from `default.cfg` if missing, copies the saved wallpaper, and adds a one-line PHP include before `</head>` in Unraid's `.login.php` / `.set-password.php` (sed, idempotent). Remove script: deletes the hook, the plugin folder and the config folder.
-- `plgtest.sh` checked: hook appears exactly once, installed files are identical to `src/`, `.login.php` is restored byte-for-byte on removal. It lived in `/tmp`, so recreate it if needed.
-- Regenerate icons: `cd tools && LUCIDE=<path>/node_modules/lucide-static/icons node gen-icons.mjs`.
-- Never commit/ship test leftovers: the sim symlinks the plugin folder to `src/`, so an upload test writes `src/wallpaper.jpg`. Delete it before building.
+- Add bundled files to `BUNDLES` in `tools/bundle.py` in load order. Register standalone files in `ASSETS` in `build.py`. The build excludes local files such as `src/wallpaper.jpg`.
+- Installation preserves settings and the uploaded wallpaper. It inserts a single PHP include before the closing head tag in Unraid's login and first-time password pages.
+- **Removal deletes the configuration folder**, including custom CSS and the saved wallpaper. Back it up before testing removal on a server.
+- The generated icon styles are checked in. This repository does not include the original Lucide generator or the plugin icon's SVG source.
 
----
+## 6. Verification
 
-## 6. Test harness (`tools/sim`)
+Follow the [build and browser checks](README.md#build-and-check). The browser fixture tests the generated bundle, Docker actions, Dashboard colours, and navigation changes across desktop, tablet and phone widths. Its callbacks are local stubs.
 
-Runs the real Unraid webGUI (needs an `unraid/webgui` checkout) with PHP inside an unshared namespace, a fake 7.4 state (disks, shares, users, containers, VMs), an nchan relay on `/var/run/nginx.socket`, and Glass symlinked in. Served at `http://127.0.0.1:8080`.
-
-```bash
-cd tools/sim
-WEBGUI_DIR=<path to unraid/webgui> ./ensure.sh       # start if not running (sim stops between sessions)
-W=1245 node snap.mjs /tmp/shots/x '^(main|docker)$'  # screenshots + page overflow report
-W=1245 node probe.mjs /Docker "<js expression>" [--shot file.png]
-node apply.mjs …                                     # switch theme settings
-```
-
-- Config inside the sim: `nsenter -t <pid> -m` then edit `/boot/config/plugins/Glass-Theme/Glass-Theme.cfg`.
-- Useful one-off checks written during development (in `/tmp`, recreate as needed): `clip.mjs` (finds clipped text and narrow selects on every page), `wide.mjs` (tables wider than their card), `dash.mjs` (dashboard rings with injected data), `settings.mjs` (wallpaper upload).
-- Test at the user's real window width **1245 px**, plus 980 px and 420 px (phone).
-- Known sim gaps: no memory stats (rings need injected data), no CA feed (Apps content empty), `.unapi` Vue components not rendered, **no nginx 1 MB body limit** (real servers have one).
+The original full webGUI simulator and temporary installer test script were not included with the source. Before releasing, verify a fresh install and an update in a disposable environment. Check for one login hook per page, preserved user settings and wallpaper on update, and byte-for-byte restoration of the login pages after removal. Confirm real nchan updates, Vue components, Community Applications, and the server's upload limit on Unraid.
 
 ---
 
