@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Community Applications listing. PluginURL and Support must match tools/plugin.plg.in (tests/test_build.py checks). -->
+<Plugin>
+  <Name>Glass Theme</Name>
+  <PluginURL>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg</PluginURL>
+  <PluginAuthor>kendoes-projects</PluginAuthor>
+  <Support>https://github.com/kendoes-projects/Unraid-Glass-Theme/issues</Support>
+  <Project>https://github.com/kendoes-projects/Unraid-Glass-Theme</Project>
+  <ReadMe>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/README.md</ReadMe>
+  <Overview>
+    A translucent glass theme for the Unraid web interface, in light and dark.
+
+    - Navigation: a sidebar that collapses to icons, or a one-row top bar.
+    - Search: Ctrl+K finds any page, setting, container or quick action.
+    - Docker: WebUI, update, start, stop, restart, edit and logs buttons on every container, plus filters.
+    - Dashboard: ring gauges, smooth graphs, and container and VM tiles.
+    - Backgrounds: six built-in wallpapers or your own photo, with an accent colour and adjustable blur.
+
+    Works with the Black and White themes in Display Settings; Azure and Gray are left as they are. If a page ever looks wrong, add ?glass=off to its address to switch the theme off in that browser. Removing the plugin also deletes its settings and restores Unraid's login page.
+
+    Not affiliated with or endorsed by Lime Technology.
+  </Overview>
+  <Category>Tools:Utilities</Category>
+  <Icon>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/src/images/Glass-Theme.png</Icon>
+  <License>GPL-2.0-or-later</License>
+  <MinVer>7.2.0</MinVer>
+  <Screenshot>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/docs/screenshots/dashboard.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/docs/screenshots/docker.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/docs/screenshots/palette.webp</Screenshot>
+  <Screenshot>https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/docs/screenshots/dashboard-light.webp</Screenshot>
+</Plugin>

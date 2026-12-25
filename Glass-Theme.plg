@@ -4,13 +4,17 @@
 
 <PLUGIN name="Glass-Theme"
         author="kendoes-projects"
-        version="2026.12.24.2243"
+        version="2026.12.24.2247"
         pluginURL="https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg"
+        support="https://github.com/kendoes-projects/Unraid-Glass-Theme/issues"
         launch="Settings/GlassThemeSettings"
         icon="paint-brush"
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (8)
+- The Plugins page links to the support page.
+
 ###2026.12.24 (7)
 - The license is now the GNU General Public License, version 2 or later, like Unraid's own web interface (version 2).
 
@@ -7468,7 +7472,7 @@ for page in /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emht
   sed -i '0,/<\/head>/s#</head>#<?php @include "/usr/local/emhttp/plugins/Glass-Theme/include/login-head.php"; ?></head>#' "$page"
 done
 echo ""
-echo "Glass-Theme 2026.12.24.2243 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
+echo "Glass-Theme 2026.12.24.2247 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
 echo "Settings: Settings > User Utilities > Glass Theme   |   Emergency off: add ?glass=off to any address"
 echo ""
 ]]>

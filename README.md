@@ -61,6 +61,7 @@ For interactive checks, run `python3 -m http.server --bind 127.0.0.1` from the r
 | Bundle membership and load order | `BUNDLES` in `tools/bundle.py` |
 | Standalone installed files | `ASSETS` in `build.py` |
 | Release notes and install or removal scripts | `tools/plugin.plg.in` |
+| Community Applications listing and profile | `plugins/glass-theme.xml`, `ca_profile.xml` |
 
 Keep the generated bundles and plugin in sync with the source. A new standalone file must appear in `ASSETS` to ship. The build skips local files such as test wallpapers.
 

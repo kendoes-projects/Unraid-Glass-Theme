@@ -75,6 +75,16 @@ class PluginTests(unittest.TestCase):
             self.assertIn((build.ROOT / name).read_text(encoding="utf-8"), install)
         self.assertIn("Copyright (c) 2026 Chris", install)
 
+    def test_community_applications_listing_matches_the_plugin(self):
+        plugin = ET.parse(build.ROOT / self.plugin.name).getroot()
+        listing = ET.parse(build.ROOT / "plugins/glass-theme.xml").getroot()
+        for tag, attribute in (("PluginURL", "pluginURL"), ("Support", "support"), ("MinVer", "min")):
+            self.assertEqual(listing.findtext(tag), plugin.get(attribute))
+        self.assertTrue(ET.parse(build.ROOT / "ca_profile.xml").findtext("Profile").strip())
+        prefix = plugin.get("pluginURL").rsplit("/", 1)[0] + "/"
+        for link in [listing.findtext("Icon"), listing.findtext("ReadMe"), *(s.text for s in listing.findall("Screenshot"))]:
+            self.assertTrue((build.ROOT / link.removeprefix(prefix)).is_file(), link)
+
     def test_version_preserves_release_history(self):
         self.run_build("2026.12.01.1234")
         plugin = ET.parse(self.plugin).getroot()
