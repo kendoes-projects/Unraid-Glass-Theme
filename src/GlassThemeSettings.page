@@ -87,7 +87,7 @@ Your photo:
   </span>
   <span id="glass-wall-status" class="dim"></span>
 
-> JPEG, PNG, or WebP (HEIC only if your browser can open it). It is resized in your browser to at most 2560 px and stored on the flash drive at `/boot/config/plugins/Glass-Theme/wallpaper.jpg`, so it survives reboots and updates.
+> JPEG, PNG or WebP (HEIC only if your browser can open it). It is resized in your browser to at most 2560 px and stored on the flash drive at `/boot/config/plugins/Glass-Theme/wallpaper.jpg`, so it survives reboots and updates.
 
 Or image URL:
 : <input type="url" name="wallpaper" id="glass-wall-url" placeholder="https://…/image.jpg" value="<?= $g('wallpaper', '') ?>"> Used when no photo is uploaded, or when you type one here.

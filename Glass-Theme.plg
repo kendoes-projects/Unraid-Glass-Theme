@@ -3,13 +3,17 @@
 
 <PLUGIN name="Glass-Theme"
         author="kendoes-projects"
-        version="2026.12.24.2155"
+        version="2026.12.24.2204"
         pluginURL="https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg"
         launch="Settings/GlassThemeSettings"
         icon="paint-brush"
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (4)
+- Clearer names in Settings > Glass Theme: the layout is called "Sidebar" and the icon set "Line icons". Your saved choices keep working.
+- The bundled Inter font is used on every device.
+
 ###2026.12.24 (3)
 - Photo upload can no longer hang on "Preparing…": pictures are read a more dependable way, every step has a 30-second limit, and the message says which step it is on and what went wrong.
 
@@ -283,7 +287,7 @@ Your photo:
   </span>
   <span id="glass-wall-status" class="dim"></span>
 
-> JPEG, PNG, or WebP (HEIC only if your browser can open it). It is resized in your browser to at most 2560 px and stored on the flash drive at `/boot/config/plugins/Glass-Theme/wallpaper.jpg`, so it survives reboots and updates.
+> JPEG, PNG or WebP (HEIC only if your browser can open it). It is resized in your browser to at most 2560 px and stored on the flash drive at `/boot/config/plugins/Glass-Theme/wallpaper.jpg`, so it survives reboots and updates.
 
 Or image URL:
 : <input type="url" name="wallpaper" id="glass-wall-url" placeholder="https://…/image.jpg" value="<?= $g('wallpaper', '') ?>"> Used when no photo is uploaded, or when you type one here.
@@ -6801,7 +6805,7 @@ for page in /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emht
   sed -i '0,/<\/head>/s#</head>#<?php @include "/usr/local/emhttp/plugins/Glass-Theme/include/login-head.php"; ?></head>#' "$page"
 done
 echo ""
-echo "Glass-Theme 2026.12.24.2155 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
+echo "Glass-Theme 2026.12.24.2204 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
 echo "Settings: Settings > User Utilities > Glass Theme   |   Emergency off: add ?glass=off to any address"
 echo ""
 ]]>

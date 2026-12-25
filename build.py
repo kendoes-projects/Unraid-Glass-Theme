@@ -32,6 +32,10 @@ HEAD = r'''<?xml version='1.0' standalone='yes'?>
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (4)
+- Clearer names in Settings > Glass Theme: the layout is called "Sidebar" and the icon set "Line icons". Your saved choices keep working.
+- The bundled Inter font is used on every device.
+
 ###2026.12.24 (3)
 - Photo upload can no longer hang on "Preparing…": pictures are read a more dependable way, every step has a 30-second limit, and the message says which step it is on and what went wrong.
 
