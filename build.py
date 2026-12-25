@@ -32,6 +32,13 @@ HEAD = r'''<?xml version='1.0' standalone='yes'?>
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (2)
+Custom wallpapers and speed:
+- Background settings can be saved: choosing a wallpaper, entering an image URL, moving the blur or dim slider, or removing a photo now enables the Apply button (it stayed gray).
+- A newly uploaded photo is shown sharp instead of heavily blurred. "Photo blur" can still soften it. If your photo is still blurred from before, set Photo blur to 0.
+- HEIC photos in a browser that cannot open them: the message now says what to do.
+- Pages appear sooner: no full-page blur behind the built-in wallpapers or sharp photos, about half the styling work on the Docker page, lighter icons.
+
 ###2026.12.24
 Fixes and polish:
 - Docker: the "Yes, update it!" button in the update dialog shows again (it only appeared on hover). Dialog buttons sit side by side, Cancel on the left.

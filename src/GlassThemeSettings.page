@@ -77,7 +77,7 @@ Background:
 <?php endforeach; ?>
   </span>
 
-> Pick a built-in wallpaper or use your own photo. The picture sits behind the glass, softly blurred and dimmed.
+> Pick a built-in wallpaper or use your own photo. The picture sits behind the glass.
 
 Your photo:
 : <input type="file" id="glass-wall-file" accept="image/*" style="display:none">
@@ -92,12 +92,13 @@ Your photo:
 Or image URL:
 : <input type="url" name="wallpaper" id="glass-wall-url" placeholder="https://…/image.jpg" value="<?= $g('wallpaper', '') ?>"> Used when no photo is uploaded, or when you type one here.
 
-Background blur:
-: <span class="glass-range"><input type="range" name="bgblur" id="glass-bgblur" min="0" max="80" step="2" value="<?= $g('bgblur', '40') ?>"><output id="glass-bgblur-out"><?= $g('bgblur', '40') ?> px</output></span>
+Photo blur:
+: <span class="glass-range"><input type="range" name="bgblur" id="glass-bgblur" min="0" max="80" step="2" value="<?= $g('bgblur', '0') ?>"><output id="glass-bgblur-out"><?= $g('bgblur', '0') ?> px</output></span>
 
 Background dim:
 : <span class="glass-range"><input type="range" name="bgdim" id="glass-bgdim" min="0" max="70" step="5" value="<?= $g('bgdim', '15') ?>"><output id="glass-bgdim-out"><?= $g('bgdim', '15') ?> %</output></span>
 
+> Photo blur softens your own photo; 0 is sharp, and also the fastest to load.
 > Dim darkens the picture in dark mode and lightens it in light mode, so text stays readable on any photo. Changes preview right away; press Apply to keep them.
 
 Your own CSS:
@@ -120,18 +121,22 @@ Your own CSS:
   var removeBtn = document.getElementById('glass-wall-remove');
   var photo = <?= json_encode($glassPhoto, JSON_UNESCAPED_SLASHES) ?>;
 
-  function changed(el) { if (window.jQuery) jQuery(el).trigger('change'); else el.dispatchEvent(new Event('change', { bubbles: true })); }
+  // Unraid enables Apply (and turns Done into Reset) only when a select, text or number field
+  // changes. The background fields are hidden, url and range inputs, so tell it through a select.
+  function changed() { jQuery(bg.form.elements.layout).trigger('change'); }
   function imageUrl() { return src.value === 'url' || !photo ? url.value.trim() : photo; }
   function preview() {
     var k = bg.value;
     if (k === 'image' && !imageUrl()) k = 'ambient';
     root.className = root.className.replace(/\bglass-bg-\w+/g, '').trim() + ' glass-bg-' + k;
-    root.style.setProperty('--g-bg-blur', (k === 'ambient' ? 0 : document.getElementById('glass-bgblur').value) + 'px');
+    var blur = document.getElementById('glass-bgblur').value;
+    root.classList.toggle('glass-bg-blurred', blur > 0);
+    root.style.setProperty('--g-bg-blur', blur + 'px');
     root.style.setProperty('--g-bg-dim', document.getElementById('glass-bgdim').value / 100);
     if (k === 'image') root.style.setProperty('--g-wallpaper', 'url("' + imageUrl().replace(/"/g, '%22') + '")');
     picker.querySelectorAll('.gw-swatch').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.bg === bg.value ? 'true' : 'false'); });
   }
-  function pick(k) { bg.value = k; changed(bg); preview(); }
+  function pick(k) { bg.value = k; changed(); preview(); }
 
   picker.addEventListener('click', function (e) {
     var b = e.target.closest('.gw-swatch'); if (!b) return;
@@ -140,9 +145,12 @@ Your own CSS:
   });
   ['glass-bgblur', 'glass-bgdim'].forEach(function (id) {
     var el = document.getElementById(id), out = document.getElementById(id + '-out');
-    el.addEventListener('input', function () { out.textContent = el.value + (id === 'glass-bgblur' ? ' px' : ' %'); preview(); });
+    el.addEventListener('input', function () { out.textContent = el.value + (id === 'glass-bgblur' ? ' px' : ' %'); changed(); preview(); });
   });
-  url.addEventListener('change', function () { if (url.value.trim()) { src.value = 'url'; changed(src); pick('image'); } });
+  url.addEventListener('input', function () {
+    if (url.value.trim()) { src.value = 'url'; pick('image'); }
+    else { src.value = 'upload'; pick(photo ? 'image' : 'ambient'); }
+  });
 
   // Resize in the browser, then send the JPEG to the plugin. Unraid's nginx accepts at most 1 MB
   // per request, so the picture goes in ~400 KB pieces. Unraid checks csrf_token on every POST.
@@ -175,7 +183,7 @@ Your own CSS:
   }
   function viaImg(file) {
     return new Promise(function (ok, no) {
-      var img = new Image(); img.onload = function () { ok(img); }; img.onerror = function () { no(new Error('This browser cannot read that picture')); };
+      var img = new Image(); img.onload = function () { ok(img); }; img.onerror = function () { no(new Error('This browser cannot open that picture. If it is a HEIC photo from a phone, save it as JPEG first')); };
       img.src = URL.createObjectURL(file);
     });
   }
@@ -189,7 +197,10 @@ Your own CSS:
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       return upload(c.toDataURL('image/jpeg', 0.86));
     }).then(function (r) {
-      photo = r.url; src.value = 'upload'; changed(src);
+      photo = r.url; src.value = 'upload';
+      // Show a new photo sharp: the default blur (made for the first version) hides what it is.
+      var blur = document.getElementById('glass-bgblur');
+      blur.value = 0; blur.dispatchEvent(new Event('input'));
       var sw = picker.querySelector('.gw-image'); sw.style.setProperty('background-image', 'url("' + photo + '")', 'important');
       removeBtn.disabled = false;
       pick('image');
@@ -202,8 +213,9 @@ Your own CSS:
   removeBtn.addEventListener('click', function () {
     post({ action: 'remove' }).then(function () {
       photo = ''; removeBtn.disabled = true;
+      if (url.value.trim()) src.value = 'url';
       picker.querySelector('.gw-image').style.removeProperty('background-image');
-      if (bg.value === 'image' && !url.value.trim()) pick('ambient'); else preview();
+      pick(bg.value === 'image' && !url.value.trim() ? 'ambient' : bg.value);
       status.textContent = 'Photo removed. Press Apply.';
     }).catch(function (e) { status.textContent = 'Could not remove: ' + e.message; });
   });

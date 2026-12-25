@@ -107,6 +107,7 @@
       if (c.template && can('editContainer')) bar.appendChild(button('', '', icon('edit'), function () { act.edit(c); }, 'Edit ' + c.name));
       if (can('openTerminal')) bar.appendChild(button('', '', icon('logs'), function () { act.logs(c); }, 'Logs for ' + c.name));
       bar.appendChild(button('', '', icon('more'), function () { c.trigger.click(); }, 'More for ' + c.name));
+      tr.closest('table').classList.add('gd-on');   // a class, not :has(): that restyled every row on each change
       var outer = cell.querySelector('.outer') || cell.firstChild;
       cell.insertBefore(bar, outer ? outer.nextSibling : null);
     });

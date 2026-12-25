@@ -30,7 +30,7 @@
 :root:is(.Theme--black, .Theme--white):not(.glass-solid) { --g-blur: blur(var(--g-user-blur, 28px)) saturate(190%); }
 /* Over a wallpaper, content cards are frosted too (on the plain ambient background they stay
    unblurred, which is cheaper and looks the same). */
-:root.glass-on:not(.glass-bg-ambient):not(.glass-solid) { --g-blur-card: var(--g-blur); }
+:root.glass-on.glass-bg-image:not(.glass-solid) { --g-blur-card: var(--g-blur); }   /* the built-in ones are smooth: nothing to blur */
 
 /* Over a wallpaper or photo the material is a little thicker,
    so text stays readable on any picture */
@@ -74,9 +74,10 @@
    2. Backgrounds: ambient (default), built-in wallpapers, or your own image — blurred and dimmed
    behind the glass. html::before is the picture, html::after the dim/wash.
    ====================================================================== */
-:root.glass-on::before {
+/* A full-page filter delays the first paint of every page, so only a photo with a blur set gets one. */
+:root.glass-on.glass-bg-image.glass-bg-blurred::before {
     inset: calc(var(--g-bg-blur, 0px) * -2);
-    filter: blur(var(--g-bg-blur, 0px)) saturate(var(--g-bg-sat, 100%));
+    filter: blur(var(--g-bg-blur, 0px)) saturate(130%);
 }
 :root.glass-on::after {
     content: "";
@@ -130,9 +131,6 @@
 :root.glass-on.glass-bg-image::before {
     background: var(--g-wallpaper, none) center / cover no-repeat, var(--g-bg);
 }
-/* Built-in and image backgrounds are always a little blurred and saturated */
-:root.glass-on:is(.glass-bg-twilight, .glass-bg-sunrise, .glass-bg-ocean, .glass-bg-bloom, .glass-bg-graphite) { --g-bg-sat: 120%; }
-:root.glass-on.glass-bg-image { --g-bg-sat: 130%; }
 
 /* ======================================================================
    3. Fluid type: text scales with the window between a minimum and a maximum
@@ -311,7 +309,7 @@
     :root.glass-on #docker_containers :is(td, th):nth-child(6) { display: none; }
 }
 @container glassct (max-width: 1060px) {
-    :root.glass-on #docker_containers:has(.gd-actions) :is(td, th):nth-child(2) { display: none; }
+    :root.glass-on #docker_containers.gd-on :is(td, th):nth-child(2) { display: none; }
 }
 @container glassct (max-width: 900px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(4) { display: none; }
