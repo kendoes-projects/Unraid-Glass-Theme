@@ -32,6 +32,9 @@ HEAD = r'''<?xml version='1.0' standalone='yes'?>
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (3)
+- Photo upload can no longer hang on "Preparing…": pictures are read a more dependable way, every step has a 30-second limit, and the message says which step it is on and what went wrong.
+
 ###2026.12.24 (2)
 Custom wallpapers and speed:
 - Background settings can be saved: choosing a wallpaper, entering an image URL, moving the blur or dim slider, or removing a photo now enables the Apply button (it stayed gray).
