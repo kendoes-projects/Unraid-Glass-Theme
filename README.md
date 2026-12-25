@@ -1,3 +1,5 @@
+<img src="src/images/Glass-Theme.png" alt="Glass Theme logo" width="112">
+
 # Glass Theme for Unraid
 
 A translucent "glass" theme plugin for the Unraid webGUI, in light and dark. It restyles the pages and adds a sidebar, a command palette, Docker shortcuts, Dashboard graphics and wallpapers.

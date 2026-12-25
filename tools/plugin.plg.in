@@ -8,10 +8,13 @@
         pluginURL="https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg"
         support="https://github.com/kendoes-projects/Unraid-Glass-Theme/issues"
         launch="Settings/GlassThemeSettings"
-        icon="paint-brush"
+        icon="Glass-Theme.png"
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (9)
+- New logo, now also on the Plugins page, the Settings tile and the settings page heading.
+
 ###2026.12.24 (8)
 - The Plugins page links to the support page.
 
@@ -114,6 +117,8 @@ Phase 1 of the deep rebuild:
 rm -rf /usr/local/emhttp/plugins/Glass-Theme
 mkdir -p /usr/local/emhttp/plugins/Glass-Theme /usr/local/emhttp/plugins/Glass-Theme/fonts /usr/local/emhttp/plugins/Glass-Theme/images /usr/local/emhttp/plugins/Glass-Theme/include /usr/local/emhttp/plugins/Glass-Theme/scripts /usr/local/emhttp/plugins/Glass-Theme/styles /boot/config/plugins/Glass-Theme
 @FILES@
+# Unraid looks for page heading images in icons/.
+ln -s images /usr/local/emhttp/plugins/Glass-Theme/icons
 # Settings: kept across updates; new keys come from default.cfg.
 [ -f /boot/config/plugins/Glass-Theme/Glass-Theme.cfg ] || cp /usr/local/emhttp/plugins/Glass-Theme/default.cfg /boot/config/plugins/Glass-Theme/Glass-Theme.cfg
 # Uploaded wallpaper: kept on the flash drive, served from the plugin folder.
