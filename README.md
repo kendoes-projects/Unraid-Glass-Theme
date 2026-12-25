@@ -36,13 +36,34 @@ These come from a test server with demo data.
 | ![Glass Theme settings](docs/screenshots/settings.webp) | ![Dashboard, light](docs/screenshots/dashboard-light.webp) |
 | ![Docker containers, light](docs/screenshots/docker-light.webp) | |
 
-## Build
+## Build and check
 
-`Glass-Theme.plg` is generated from `src/`; edit the files there, not the `.plg`.
+Run these commands from the repository root with Python 3.8 or newer. The build uses the Python standard library.
 
-```bash
-python3 build.py            # bundles the CSS and JS, then writes Glass-Theme.plg
-python3 build.py 2026.12.24 # the same with a chosen version (default: the current date and time)
+```sh
+python3 build.py
+python3 build.py --check
+python3 -m unittest discover -s tests -v
 ```
 
-Release notes go at the top of `CHANGES` in `build.py`. Fonts: Inter (SIL Open Font License) and Lucide icons (ISC), with their licences in `src/fonts/`.
+`Glass-Theme.plg` and the two bundles are generated; edit the files in the table below instead. The build regenerates the CSS and JavaScript bundles, embeds them in the plugin and gives it a new version (the current date and time). The check compares all three outputs with the current source without writing files. Run it before committing to catch stale or missing generated files.
+
+For interactive checks, run `python3 -m http.server --bind 127.0.0.1` from the repository root and open [the browser checks](http://127.0.0.1:8000/tests/browser.html). The fixture uses simulated Unraid callbacks, local test storage, and 1245, 980, and 420 px viewports. It issues no Docker commands. Check the real webGUI separately before a release.
+
+## Where to edit
+
+| Change | Source |
+| --- | --- |
+| Navigation, command palette, theme switch, shared helpers | `src/scripts/layout.js`, `palette.js`, `glass.js`, `ui.js` |
+| Docker actions or Dashboard graphics | `src/scripts/docker.js`, `dashboard.js` |
+| Appearance and layout | `src/styles/glass.css`, `layout.css`, `material.css` |
+| Settings and loading | `src/default.cfg`, `src/GlassThemeSettings.page`, `src/GlassTheme.page` |
+| Bundle membership and load order | `BUNDLES` in `tools/bundle.py` |
+| Standalone installed files | `ASSETS` in `build.py` |
+| Release notes and install or removal scripts | `tools/plugin.plg.in` |
+
+Keep the generated bundles and plugin in sync with the source. A new standalone file must appear in `ASSETS` to ship. The build skips local files such as test wallpapers.
+
+For a release, add notes at the top of `CHANGES` in `tools/plugin.plg.in`, then build. `python3 build.py YYYY.MM.DD.HHMM` sets a version of your own.
+
+Fonts: Inter (SIL Open Font License) and Lucide icons (ISC), with their licences in `src/fonts/`.

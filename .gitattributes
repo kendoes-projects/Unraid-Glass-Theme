@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.webp binary
+Glass-Theme.plg linguist-generated=true
+src/scripts/glass.bundle.js linguist-generated=true
+src/styles/glass.bundle.css linguist-generated=true

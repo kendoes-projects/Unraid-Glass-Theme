@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Glass Theme browser checks</title>
+<style>
+  body { max-width: 78rem; margin: 2rem auto; font: 16px/1.5 system-ui; color: #172536; }
+  iframe { border: 1px solid #adb8cc; height: 540px; }
+  #result { font-weight: bold; }
+</style>
+<h1>Glass Theme browser checks</h1>
+<p id="result">Running…</p>
+<ol id="checks"></ol>
+<iframe title="Simulated Unraid webGUI" width="1245"></iframe>
+<script>
+  const frame = document.querySelector('iframe');
+  const result = document.getElementById('result');
+  const checks = document.getElementById('checks');
+  const $ = selector => frame.contentDocument.querySelector(selector);
+  const all = selector => Array.from(frame.contentDocument.querySelectorAll(selector));
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  function check(label, pass) {
+    if (!pass) throw new Error(label);
+    checks.appendChild(document.createElement('li')).textContent = label;
+  }
+  async function load(query = '') {
+    await new Promise(resolve => {
+      frame.onload = resolve;
+      frame.src = 'fixture.html' + query;
+    });
+    await frame.contentDocument.fonts.ready;
+    await wait(120);
+  }
+  function type(input, text) {
+    input.value = text;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  async function run() {
+    await load();
+    const w = frame.contentWindow;
+    const root = $('html');
+    const collapse = $('.gs-collapse');
+    check('Saved sidebar state has the correct label', collapse.title === 'Expand sidebar');
+    collapse.click();
+    check('Desktop sidebar expands to full width', $('#glass-side').offsetWidth === 248);
+    check('Server text is escaped', $('.gs-name').textContent === 'Test & <demo>' && !$('.gs-name demo'));
+    check('Dashboard warning colors and graph styles are active',
+      w.fontColor(95) === w.getComputedStyle(root).getPropertyValue('--g-red').trim() &&
+      w.cpuchart.seriesSet[0].options.strokeStyle === w.colors[0]);
+    $('#glass-mode-toggle').click();
+    await wait(100);
+    check('Mode switch refreshes Dashboard colors', root.classList.contains('glass-dark') &&
+      w.fontColor(50) === w.getComputedStyle(root).getPropertyValue('--g-text').trim());
+    frame.width = '980';
+    await wait(100);
+    check('Tablet layout uses the icon rail', $('#glass-side').offsetWidth === 72);
+    frame.width = '420';
+    await wait(150);
+    check('Phone layout keeps the active tab visible and moves others to More',
+      !!$('.gt-tabs .active') && !!$('.gt-more-menu [role=menuitem]') && !$('#glass-side').offsetWidth);
+    $('.gt-more').click();
+    w.document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    check('Escape closes More and restores focus',
+      $('.gt-more-menu').hidden && w.document.activeElement === $('.gt-more'));
+    $('.gt-sc').click();
+    $('.gt-sc-menu button').click();
+    check('Shortcuts proxy the original click and close', w.calls.pop() === 'help' &&
+      $('.gt-sc').getAttribute('aria-expanded') === 'false');
+    root.classList.replace('glass-layout-sidebar', 'glass-layout-top');
+    frame.width = '1245';
+    await wait(150);
+    check('Wide top bar restores order and link roles',
+      all('.gt-tabs a').every((link, i) => !link.hasAttribute('role') && link.textContent === w.GLASS.pages[i].t)
+      && all('.gt-tabs a').length === w.GLASS.pages.length);
+    check('Invalid saved filters fall back to all containers',
+      all('.gd-count').map(n => n.textContent).join() === '3,2,1,1' && !$('.gd-hidden'));
+    $('[data-chip=stopped]').click();
+    check('Filter includes matching detail rows', $('#details').classList.contains('gd-hidden') &&
+      !$('[data-glass-name=offline]').classList.contains('gd-hidden'));
+    $('[data-chip=all]').click();
+    type($('.gd-search input'), 'DEMO');
+    check('Search is case insensitive', all('tr.gd-hidden').length === 2 && !$('#details.gd-hidden'));
+    type($('.gd-search input'), '');
+    for (const title of ['Stop Demo', 'Start Offline', 'Resume Paused', 'Update Demo', 'Logs for Demo', 'Edit Demo']) {
+      $('.gd-btn[title="' + title + '"]').click();
+    }
+    check('Docker actions call the correct helpers and IDs',
+      w.calls.join() === 'stop a1,start b2,resume c3,update Demo,logs Demo,edit Demo');
+    w.GlassPalette.open();
+    const search = $('#glass-palette input');
+    type(search, 'no matches here');
+    check('Empty results clear the active option', !!$('.gpal-empty') && !search.hasAttribute('aria-activedescendant'));
+    type(search, 'Demo: restart');
+    $('.gpal-item').click();
+    await wait(30);
+    check('Palette calls the same Docker helper', w.calls.pop() === 'restart a1');
+    w.GlassPalette.open();
+    check('Recent actions appear once', all('.gpal-title').filter(el => el.textContent === 'Demo: restart').length === 1);
+    w.GlassPalette.close();
+    const trigger = $('.ct-name a');
+    trigger.setAttribute('onclick', trigger.getAttribute('onclick').replace('true, false', 'false, false'));
+    await wait(160);
+    check('In-place container updates replace stale buttons',
+      !!$('[title="Start Demo"]') && !$('[title="Stop Demo"]') && all('.gd-actions').length === 3);
+    const body = $('#docker_containers tbody');
+    body.replaceWith(body.cloneNode(true));
+    await wait(160);
+    $('[title="Start Demo"]').click();
+    check('Reloaded rows have one working action bar each', w.calls.pop() === 'start a1' && all('.gd-actions').length === 3);
+    const current = $('.ct-name a');
+    current.setAttribute('onclick', current.getAttribute('onclick')
+      .replace('false, false, 1', 'true, false, 0').replace("'https://example.invalid/'", 'false'));
+    await wait(160);
+    check('Unavailable WebUI and update actions stay hidden',
+      !!$('[title="Stop Demo"]') && !$('.gd-primary') && !$('.gd-update'));
+    await load('?disabled');
+    check('Disabling the palette leaves Docker and navigation available',
+      !frame.contentWindow.GlassPalette && !$('[data-glass-palette]') && !!$('.gd-actions') && !!$('#glass-top'));
+    result.textContent = checks.children.length + ' checks passed';
+  }
+  run().catch(error => { result.textContent = 'Failed: ' + error.message; result.style.color = 'crimson'; });
+</script>
+</html>

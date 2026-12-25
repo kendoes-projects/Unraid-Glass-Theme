@@ -8,6 +8,9 @@
 :root.glass-nav-ready #menu { display: none !important; }
 #glass-side, #glass-top { display: none; }
 
+/* Glass's own controls never take Unraid's default button margin / min-width */
+:root.glass-on :is(#glass-side, #glass-top, #glass-palette, .glass-pop, .gd-actions) button { margin: 0; min-width: 0; letter-spacing: 0; text-transform: none; }
+
 /* ---------- Content guards: nothing wider than the window ---------- */
 :root.glass-on #displaybox,
 :root.glass-on .content { max-width: 100%; min-width: 0; box-sizing: border-box; }
@@ -132,7 +135,12 @@
 #glass-side .gs-link.active .gi { color: #fff; }
 
 #glass-side .gs-foot { display: flex; flex-direction: column; gap: 8px; padding-top: 8px; border-top: 1px solid var(--g-sep); }
-#glass-side .gs-shortcuts { display: flex; flex-wrap: wrap; gap: 2px; }
+#glass-side .gs-shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 32px);
+    justify-content: space-between;
+    gap: 2px;
+}
 
 /* Array meter (sidebar and top bar) */
 :is(.gs-usage, .gt-usage) { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--g-dim); }
@@ -144,9 +152,9 @@
 #glass-side .gs-usage { padding: 0 6px; }
 
 /* Icon rail (collapsed, or 760–1099px) */
-@media (min-width: 760px) and (max-width: 1099px) { :root.glass-layout-sidebar #glass-side { padding-left: 10px; padding-right: 10px; } }
 :root.glass-layout-sidebar.glass-side-collapsed #glass-side { padding-left: 10px; padding-right: 10px; }
 @media (min-width: 760px) and (max-width: 1099px) {
+    :root.glass-layout-sidebar #glass-side { padding-left: 10px; padding-right: 10px; }
     :root.glass-layout-sidebar #glass-side :is(.gs-label, .gs-server-text, .gs-brand, kbd, .gu-label, .gu-pct, .gs-collapse) { display: none; }
     :root.glass-layout-sidebar #glass-side :is(.gs-link, .gs-search, .gs-server) { justify-content: center; padding-left: 0; padding-right: 0; }
     :root.glass-layout-sidebar #glass-side .gs-head { justify-content: center; padding: 0; }
@@ -298,6 +306,17 @@
 @media (max-width: 600px) { #glass-palette .gpal-foot { display: none; } #glass-palette { padding-top: 8vh; } }
 
 /* ================================================================================
+   PAGE SWITCHES: short cross-fade (browsers with cross-document view transitions); header and sidebar stay put
+   ================================================================================ */
+@view-transition { navigation: auto; }
+:root.glass-on #header { view-transition-name: glass-header; }
+:root.glass-on #glass-side { view-transition-name: glass-side; }
+:root.glass-on #glass-top { view-transition-name: glass-top; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
+::view-transition-group(glass-header), ::view-transition-group(glass-side), ::view-transition-group(glass-top) { animation-duration: 0s; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
+
+/* ================================================================================
    DOCKER — visible actions under each container
    ================================================================================ */
 .gd-actions { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 2px; }
@@ -313,29 +332,17 @@
 :root.glass-on .gd-actions .gd-btn:hover { background: var(--g-fill-hover); }
 :root.glass-on .gd-actions .gd-btn.gd-primary { background: var(--g-accent); color: #fff; padding: 0 10px; }
 :root.glass-on .gd-actions .gd-btn.gd-primary:hover { background: color-mix(in srgb, var(--g-accent) 85%, #000); }
+:root.glass-on .gd-actions .gd-btn.gd-update { background: var(--g-orange); color: #fff; }
+:root.glass-on .gd-actions .gd-btn.gd-update:hover { background: color-mix(in srgb, var(--g-orange) 85%, #000); }
+
+:root.glass-on .gd-actions .gd-btn:not(.gd-primary) { width: 28px; padding: 0; }
+
 /* Autostart "wait" field: readable */
 :root.glass-on #docker_containers input.wait { width: 46px; min-height: 26px; padding: 2px 8px; text-align: center; font-size: 12px; }
-
-/* Glass's own controls never take Unraid's default button margin / min-width */
-:root.glass-on :is(#glass-side, #glass-top, #glass-palette, .glass-pop, .gd-actions) button { margin: 0; min-width: 0; letter-spacing: 0; text-transform: none; }
-:root.glass-on .gd-actions .gd-btn { min-width: 28px; }
-:root.glass-on .gd-actions .gd-btn:not(.gd-primary) { width: 28px; padding: 0; }
-#glass-side .gs-shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 32px); justify-content: space-between; gap: 2px; }
 
 /* Docker: room for the action buttons beside each container's name */
 /* Wide enough for WebUI plus six icon buttons on one line */
 :root.glass-on #docker_containers td.ct-name { width: clamp(272px, 22vw, 310px) !important; min-width: 272px; }
-
-/* ================================================================================
-   PAGE SWITCHES: short cross-fade (browsers with cross-document view transitions); header and sidebar stay put
-   ================================================================================ */
-@view-transition { navigation: auto; }
-:root.glass-on #header { view-transition-name: glass-header; }
-:root.glass-on #glass-side { view-transition-name: glass-side; }
-:root.glass-on #glass-top { view-transition-name: glass-top; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: .16s; }
-::view-transition-group(glass-header), ::view-transition-group(glass-side), ::view-transition-group(glass-top) { animation-duration: 0s; }
-@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }
 
 /* ---- Docker toolbar: filter + chips ---- */
 #gd-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; }
@@ -357,8 +364,6 @@
 #gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
 #gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
 :root.glass-on #docker_containers tr.gd-hidden { display: none; }
-:root.glass-on .gd-actions .gd-btn.gd-update { background: var(--g-orange); color: #fff; }
-:root.glass-on .gd-actions .gd-btn.gd-update:hover { background: color-mix(in srgb, var(--g-orange) 85%, #000); }
 
 /* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */
 :root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-primary:not([disabled]) { background: var(--g-accent) !important; color: #fff !important; }
