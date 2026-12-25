@@ -5,6 +5,9 @@
 (function () {
   'use strict';
   var root = document.documentElement;
+  // Icon for each top tab, shared by the sidebar (layout.js) and the palette (palette.js).
+  (window.GLASS = window.GLASS || {}).tabIcons = { dashboard: 'dashboard', main: 'main', usb: 'usb', shares: 'shares', users: 'users',
+    settings: 'settings', plugins: 'plugins', docker: 'docker', vms: 'vms', apps: 'apps', tools: 'tools', stats: 'stats' };
   var MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
   var SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 
@@ -91,8 +94,7 @@
   'use strict';
   var G = window.GLASS || { layout: 'sidebar', pages: [], server: {} };
   var root = document.documentElement;
-  var TAB_ICONS = { dashboard: 'dashboard', main: 'main', usb: 'usb', shares: 'shares', users: 'users', settings: 'settings',
-    plugins: 'plugins', docker: 'docker', vms: 'vms', apps: 'apps', tools: 'tools', stats: 'stats' };
+  var TAB_ICONS = G.tabIcons || {};
   var LOGO = 'M146.7,29.47H135l-3,9h-6.49L138.93,0h8l13.41,38.49h-7.09L142.62,6.93l-5.83,16.88h8ZM29.69,0V25.4c0,8.91-5.77,13.64-14.9,13.64S0,34.31,0,25.4V0H6.54V25.4c0,5.17,3.19,7.92,8.25,7.92s8.36-2.75,8.36-7.92V0ZM50.86,12v26.5H44.31V0h6.11l17,26.5V0H74V38.49H67.9ZM171.29,0h6.54V38.49h-6.54Zm51.07,24.69c0,9-5.88,13.8-15.17,13.8H192.67V0H207.3c9.18,0,15.06,4.78,15.06,13.8ZM215.82,13.8c0-5.28-3.3-8.14-8.52-8.14h-8.08V32.77h8c5.33,0,8.63-2.8,8.63-8.08ZM108.31,23.92c4.34-1.6,6.93-5.28,6.93-11.55C115.24,3.68,110.18,0,102.48,0H88.84V38.49h6.55V5.66h6.87c3.8,0,6.21,1.82,6.21,6.71s-2.41,6.76-6.21,6.76H98.88l9.21,19.36h7.53Z';
 
   function el(tag, cls, html) {
@@ -292,9 +294,6 @@
     });
   }
 
-  /* ---- Apps (Community Applications): keep its search inside the main column ----------------
-   * Once CA has loaded its app list, its search bar can end up outside .mainArea, on top of the
-   * category menu and the first heading. It is moved back as the first item of the main column. */
   // Main > Array Operation: Unraid prints its rows as several tables, some inside separate forms,
   // with paragraphs between. Gather that run of siblings into one wrapper so it is one card.
   function groupArrayOps() {
@@ -310,6 +309,9 @@
     for (var n = first, stop = last.nextSibling; n && n !== stop;) { var nx = n.nextSibling; wrap.appendChild(n); n = nx; }
   }
 
+  /* ---- Apps (Community Applications): keep its search inside the main column ----------------
+   * Once CA has loaded its app list, its search bar can end up outside .mainArea, on top of the
+   * category menu and the first heading. It is moved back as the first item of the main column. */
   function fixApps() {
     var main = document.querySelector('.mainArea');
     var search = document.querySelector('.searchArea');
@@ -369,7 +371,9 @@
     root.classList.add('glass-nav-ready');
     prefetchFallback();
     var refit = function () { fitTopbar(bar); fitContent(); classifyButtons(); fixApps(); groupArrayOps(); };
-    if (window.ResizeObserver) new ResizeObserver(refit).observe(document.body);
+    // Only a width change can change the layout; the page growing taller (lists loading) cannot.
+    var width = -1;
+    if (window.ResizeObserver) new ResizeObserver(function (e) { var w = e[0].contentRect.width; if (w !== width) { width = w; refit(); } }).observe(document.body);
     else window.addEventListener('resize', refit);
     refit();
     // Content filled in later by Unraid (nchan / ajax) can be wider than the page.
@@ -396,7 +400,6 @@
   'use strict';
   var G = window.GLASS || { pages: [] };
   if (G.palette === false) return;
-  var root = document.documentElement;
   var RECENT_KEY = 'glass_palette_recent';
   var sources = [];
   var overlay, input, list, items = [], shown = [], cursor = 0, lastFocus = null;
@@ -405,8 +408,7 @@
   function icon(name) { return '<i class="gi gi-' + name + '" aria-hidden="true"></i>'; }
 
   /* ---- Items -------------------------------------------------------------------------------- */
-  var TAB_ICONS = { dashboard: 'dashboard', main: 'main', usb: 'usb', shares: 'shares', users: 'users', settings: 'settings',
-    plugins: 'plugins', docker: 'docker', vms: 'vms', apps: 'apps', tools: 'tools', stats: 'stats' };
+  var TAB_ICONS = G.tabIcons || {};
 
   function pageItems() {
     return (G.pages || []).map(function (p) {
@@ -560,7 +562,6 @@
     items = collect();
     lastFocus = document.activeElement;
     overlay.hidden = false;
-    root.classList.add('glass-palette-open');
     input.value = '';
     cursor = 0;
     render();
@@ -569,7 +570,6 @@
   function close() {
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
-    root.classList.remove('glass-palette-open');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 

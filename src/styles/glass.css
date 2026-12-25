@@ -807,7 +807,8 @@
 }
 :root:is(.Theme--black, .Theme--white) .switch-button-label { color: var(--g-dim); font-size: 13px; white-space: nowrap; }
 /* Inside tables (Docker / VM autostart) the switch alone shows the state */
-:root:is(.Theme--black, .Theme--white) :is(table, .TableContainer) .switch-button-label { display: none !important; }
+/* Switch labels inside tables (Docker autostart) are noise; Dashboard tile headers keep theirs ("All Apps"). */
+:root:is(.Theme--black, .Theme--white) :is(table, .TableContainer) .switch-button-label:not(.tile-header .switch-button-label) { display: none !important; }
 
 /* ======================================================================
    6. Overlays — dialogs, menus, tooltips, notifications
@@ -844,10 +845,12 @@
 :root:is(.Theme--black, .Theme--white) :is(.sweet-alert p, .swal-text) { font-size: 14px; color: var(--g-dim); line-height: 1.4; }
 :root:is(.Theme--black, .Theme--white) :is(.sweet-alert .sa-button-container, .swal-footer) {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: row-reverse;   /* Cancel on the left, the action on the right */
     gap: 8px;
     margin-top: 14px;
 }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert .sa-button-container, .swal-footer) > * { flex: 1 1 0; min-width: 0; margin: 0; }
+:root:is(.Theme--black, .Theme--white) .sweet-alert .sa-confirm-button-container { display: flex; }
 :root:is(.Theme--black, .Theme--white) :is(.sweet-alert button, .swal-button) {
     width: 100%;
     margin: 0;
@@ -856,7 +859,10 @@
     font-size: 15px;
     box-shadow: none !important;
 }
-:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.confirm, .swal-button--confirm) { background: var(--g-accent); color: #fff; font-weight: 600; }
+/* SweetAlert writes the confirm colour into the button's style attribute (Unraid passes
+   "transparent"), so the button looked like plain text until hovered: !important wins over it. */
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.confirm, .swal-button--confirm) { background: var(--g-accent) !important; color: #fff; font-weight: 600; }
+:root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.confirm, .swal-button--confirm):hover { background: color-mix(in srgb, var(--g-accent) 85%, #000) !important; }
 :root:is(.Theme--black, .Theme--white) :is(.sweet-alert button.cancel, .swal-button--cancel) { background: var(--g-fill); color: var(--g-text); }
 :root:is(.Theme--black, .Theme--white) :is(.sweet-overlay, .swal-overlay) { background: rgba(0, 0, 0, .25); backdrop-filter: blur(4px); }
 

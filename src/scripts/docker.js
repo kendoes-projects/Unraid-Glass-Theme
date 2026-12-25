@@ -65,6 +65,22 @@
     return b;
   }
 
+  /* Lets long volume paths wrap after a "/" (a <wbr>, so copied text is unchanged). */
+  function pathBreaks(td) {
+    if (!td || td.dataset.glassWbr) return;
+    td.dataset.glassWbr = '1';
+    var walk = document.createTreeWalker(td, NodeFilter.SHOW_TEXT), nodes = [];
+    while (walk.nextNode()) if (walk.currentNode.nodeValue.split('/').length > 2) nodes.push(walk.currentNode);
+    nodes.forEach(function (n) {
+      var frag = document.createDocumentFragment();
+      n.nodeValue.split('/').forEach(function (part, i) {
+        if (i) { frag.appendChild(document.createTextNode('/')); frag.appendChild(document.createElement('wbr')); }
+        frag.appendChild(document.createTextNode(part));
+      });
+      n.parentNode.replaceChild(frag, n);
+    });
+  }
+
   /* ---- Row actions ---------------------------------------------------------------------------- */
   function enhanceRows() {
     var rows = document.querySelectorAll('#docker_containers tbody tr');
@@ -77,11 +93,12 @@
       tr.dataset.glassName = c.name.toLowerCase();
       tr.dataset.glassState = c.paused ? 'paused' : c.started ? 'running' : 'stopped';
       tr.dataset.glassUpdate = c.update ? '1' : '0';
+      pathBreaks(tr.children[6]);
       if (cell.querySelector('.gd-actions')) return;
       var bar = document.createElement('div');
       bar.className = 'gd-actions';
       if (c.webui && c.started && !c.paused) bar.appendChild(button('gd-primary', 'WebUI', icon('webui'), function () { act.webui(c); }, 'Open ' + c.name + ' WebUI'));
-      if (c.update && can('updateContainer')) bar.appendChild(button('gd-update', 'Update', icon('update'), function () { act.update(c); }, 'Update ' + c.name));
+      if (c.update && can('updateContainer')) bar.appendChild(button('gd-update', '', icon('update'), function () { act.update(c); }, 'Update ' + c.name));
       if (can('eventControl') && c.id) {
         if (c.started) bar.appendChild(button('', '', icon(c.paused ? 'play' : 'stop'), function () { (c.paused ? act.resume : act.stop)(c); }, (c.paused ? 'Resume ' : 'Stop ') + c.name));
         else bar.appendChild(button('', '', icon('play'), function () { act.start(c); }, 'Start ' + c.name));

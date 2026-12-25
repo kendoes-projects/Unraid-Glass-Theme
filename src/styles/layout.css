@@ -319,11 +319,12 @@
 /* Glass's own controls never take Unraid's default button margin / min-width */
 :root.glass-on :is(#glass-side, #glass-top, #glass-palette, .glass-pop, .gd-actions) button { margin: 0; min-width: 0; letter-spacing: 0; text-transform: none; }
 :root.glass-on .gd-actions .gd-btn { min-width: 28px; }
-:root.glass-on .gd-actions .gd-btn:not(.gd-primary):not(.gd-update) { width: 28px; padding: 0; }
+:root.glass-on .gd-actions .gd-btn:not(.gd-primary) { width: 28px; padding: 0; }
 #glass-side .gs-shortcuts { display: grid; grid-template-columns: repeat(auto-fill, 32px); justify-content: space-between; gap: 2px; }
 
 /* Docker: room for the action buttons beside each container's name */
-:root.glass-on #docker_containers td.ct-name { width: clamp(230px, 20vw, 290px) !important; min-width: 230px; }
+/* Wide enough for WebUI plus six icon buttons on one line */
+:root.glass-on #docker_containers td.ct-name { width: clamp(272px, 22vw, 310px) !important; min-width: 272px; }
 
 /* ================================================================================
    PAGE SWITCHES: short cross-fade (browsers with cross-document view transitions); header and sidebar stay put
@@ -356,7 +357,7 @@
 #gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
 #gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
 :root.glass-on #docker_containers tr.gd-hidden { display: none; }
-:root.glass-on .gd-actions .gd-btn.gd-update { background: var(--g-orange); color: #fff; padding: 0 11px; }
+:root.glass-on .gd-actions .gd-btn.gd-update { background: var(--g-orange); color: #fff; }
 :root.glass-on .gd-actions .gd-btn.gd-update:hover { background: color-mix(in srgb, var(--g-orange) 85%, #000); }
 
 /* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */

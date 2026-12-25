@@ -7,7 +7,6 @@
   'use strict';
   var G = window.GLASS || { pages: [] };
   if (G.palette === false) return;
-  var root = document.documentElement;
   var RECENT_KEY = 'glass_palette_recent';
   var sources = [];
   var overlay, input, list, items = [], shown = [], cursor = 0, lastFocus = null;
@@ -16,8 +15,7 @@
   function icon(name) { return '<i class="gi gi-' + name + '" aria-hidden="true"></i>'; }
 
   /* ---- Items -------------------------------------------------------------------------------- */
-  var TAB_ICONS = { dashboard: 'dashboard', main: 'main', usb: 'usb', shares: 'shares', users: 'users', settings: 'settings',
-    plugins: 'plugins', docker: 'docker', vms: 'vms', apps: 'apps', tools: 'tools', stats: 'stats' };
+  var TAB_ICONS = G.tabIcons || {};
 
   function pageItems() {
     return (G.pages || []).map(function (p) {
@@ -171,7 +169,6 @@
     items = collect();
     lastFocus = document.activeElement;
     overlay.hidden = false;
-    root.classList.add('glass-palette-open');
     input.value = '';
     cursor = 0;
     render();
@@ -180,7 +177,6 @@
   function close() {
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
-    root.classList.remove('glass-palette-open');
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
 

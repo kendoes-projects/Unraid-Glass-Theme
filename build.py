@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Builds Glass-Theme.plg, a self-contained Unraid plugin file, from src/.
 
-Run: python3 build.py [version]   (version defaults to the version in this file)
-Run tools/bundle.py first when a source file changed.
+Run: python3 build.py [version]   (version defaults to the current time, YYYY.MM.DD.HHMM)
+It rebuilds the bundles (tools/bundle.py) first.
 """
 import base64
 import pathlib
+import subprocess
 import sys
+import time
 
 OLD_VERSION = "2026.11.26.1218"  # the version the HEAD and TAIL text was written with
-VERSION = sys.argv[1] if len(sys.argv) > 1 else OLD_VERSION
+VERSION = sys.argv[1] if len(sys.argv) > 1 else time.strftime("%Y.%m.%d.%H%M")
 ROOT = pathlib.Path(__file__).resolve().parent
 SRC = ROOT / "src"
 EMHTTP = "/usr/local/emhttp/plugins/Glass-Theme"
@@ -24,11 +26,22 @@ HEAD = r'''<?xml version='1.0' standalone='yes'?>
 <PLUGIN name="Glass-Theme"
         author="kendoes-projects"
         version="2026.11.26.1218"
+        pluginURL="https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg"
         launch="Settings/GlassThemeSettings"
         icon="paint-brush"
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24
+Fixes and polish:
+- Docker: the "Yes, update it!" button in the update dialog shows again (it only appeared on hover). Dialog buttons sit side by side, Cancel on the left.
+- Docker: each container's buttons fit on one line; Update is a round orange button. Volume paths wrap after a "/" instead of in the middle of a name.
+- Dashboard: containers and VMs fill their tiles in a grid (only one per row fitted next to the sidebar). "All Apps" / "All VMs" are shown beside their switches again. Column headings such as Security and Utilization no longer break mid-word. The System tile keeps its memory sizes on one line and shows the rings two by two when it is narrow.
+- Main: device names such as Boot(Flash) are no longer cut off; the Writes and Errors headings fit at tablet widths.
+- Settings pages: a divider between every setting. All wallpapers fit on one row. The blue-violet wallpaper is now called Twilight: if it was your background, pick it again.
+- Updates: the plugin now tells Unraid where new versions are published, so the Plugins page can show and install updates.
+- The layout is only recalculated when the window width changes, not every time a list loads.
+
 ###2026.11.26.1218
 Fixes from Homeserver screenshots:
 - Photo upload works on real servers: the picture is sent in small pieces (Unraid's web server refuses anything over 1 MB in one request), and the setting is applied automatically when the upload finishes. Errors are now shown in plain words.
@@ -156,7 +169,8 @@ def heredoc(target, path):
 
 
 def main():
-    files = [heredoc(target, path) for target, path in installed_files()]
+    subprocess.run([sys.executable, str(ROOT / "tools" / "bundle.py")], check=True)
+    files =[heredoc(target, path) for target, path in installed_files()]
     plg = "\n".join([HEAD] + files + [TAIL]) + "\n"
     # Only the plugin's version attribute and the install message take the new version; the
     # release notes keep their own headings.
