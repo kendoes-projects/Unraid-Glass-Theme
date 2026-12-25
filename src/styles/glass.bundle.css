@@ -1055,8 +1055,12 @@
     transition: width .3s var(--g-ease);
 }
 #glass-side .gs-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 8px 8px; min-height: 32px; }
-#glass-side .gs-brand { display: flex; color: var(--g-text); }
-#glass-side .gs-brand svg { height: 17px; width: auto; fill: currentColor; }
+/* Unraid's own logo file, drawn in the text colour */
+#glass-side .gs-brand {
+    height: 17px; aspect-ratio: 222.36 / 39.04; background: var(--g-text);
+    -webkit-mask: url("/webGui/images/UN-logotype-gradient.svg") center / contain no-repeat;
+            mask: url("/webGui/images/UN-logotype-gradient.svg") center / contain no-repeat;
+}
 #glass-side :is(.gs-collapse, .gs-shortcut) {
     width: 32px; height: 32px; min-height: 0; padding: 0; flex: 0 0 32px;
     display: inline-flex; align-items: center; justify-content: center;

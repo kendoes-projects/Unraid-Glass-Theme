@@ -66,4 +66,8 @@ Keep the generated bundles and plugin in sync with the source. A new standalone 
 
 For a release, add notes at the top of `CHANGES` in `tools/plugin.plg.in`, then build. `python3 build.py YYYY.MM.DD.HHMM` sets a version of your own.
 
-Fonts: Inter (SIL Open Font License) and Lucide icons (ISC), with their licences in `src/fonts/`.
+## License
+
+[MIT](LICENSE). Adapted code, the Inter font and the Lucide icons keep their own licenses: see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+
+Unraid is a trademark of Lime Technology, Inc. This project is not affiliated with or endorsed by Lime Technology.

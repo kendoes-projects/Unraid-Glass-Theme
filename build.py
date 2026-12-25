@@ -36,6 +36,10 @@ ASSETS = (
 )
 
 
+# The license and the notices for adapted code must travel with every copy.
+LEGAL = ("LICENSE", "THIRD-PARTY-NOTICES.txt")
+
+
 def heredoc(target, data):
     """Write binary assets as base64 and literal text as a quoted shell heredoc."""
     if Path(target).suffix in BINARY:
@@ -56,6 +60,7 @@ def render_plugin(version, generated):
     if template.count("@FILES@") != 1 or template.count("@VERSION@") != 2:
         raise ValueError("expected one file marker and two version markers in plugin.plg.in")
     files = {name: (SRC / name).read_bytes() for name in ASSETS}
+    files.update({name: (ROOT / name).read_bytes() for name in LEGAL})
     files.update(generated)
     payload = "\n".join(heredoc(name, files[name]) for name in sorted(files))
     return template.replace("@VERSION@", version).replace("@FILES@", payload).encode("utf-8")

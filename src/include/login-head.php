@@ -4,6 +4,7 @@
 // before </head>. Files below /plugins are not served before login, so the stylesheet and font
 // are written into the page. Nothing is written when the theme is off, when ?glass=off is used,
 // or when a file is missing, so the stock login page always remains.
+// Adapted from MIT-licensed code: see THIRD-PARTY-NOTICES.txt.
 (function () {
     $dir = '/usr/local/emhttp/plugins/Glass-Theme';
     $cfg = array_merge((array) @parse_ini_file("$dir/default.cfg"), (array) @parse_ini_file('/boot/config/plugins/Glass-Theme/Glass-Theme.cfg'));

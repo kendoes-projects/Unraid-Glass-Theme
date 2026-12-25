@@ -18,7 +18,8 @@ class PluginTests(unittest.TestCase):
         self.root = Path(tmp.name)
         for name in ("tools", "src"):
             shutil.copytree(build.ROOT / name, self.root / name)
-        shutil.copy(build.ROOT / "build.py", self.root)
+        for name in ("build.py", *build.LEGAL):
+            shutil.copy(build.ROOT / name, self.root)
         self.plugin = self.root / "Glass-Theme.plg"
 
     def run_build(self, *args, success=True):
@@ -67,6 +68,12 @@ class PluginTests(unittest.TestCase):
             (self.root / "src" / name).write_bytes(b"private test data")
         self.run_build("1.0")
         self.assertEqual(self.plugin.read_bytes(), original)
+
+    def test_license_and_notices_ship_with_the_plugin(self):
+        install = ET.parse(build.ROOT / self.plugin.name).findtext("FILE/INLINE")
+        for name in build.LEGAL:
+            self.assertIn((build.ROOT / name).read_text(encoding="utf-8"), install)
+        self.assertIn("Copyright (c) 2026 Chris", install)
 
     def test_version_preserves_release_history(self):
         self.run_build("2026.12.01.1234")
