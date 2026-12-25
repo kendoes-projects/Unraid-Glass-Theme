@@ -1,5 +1,18 @@
-Glass Theme is licensed under the MIT License (see LICENSE). It also contains
-the work of others, under these licenses.
+Glass Theme for Unraid
+Copyright (c) 2026 kendoes-projects
+https://github.com/kendoes-projects/Unraid-Glass-Theme
+
+This program is free software; you can redistribute it and/or modify it under
+the terms of the GNU General Public License as published by the Free Software
+Foundation; either version 2 of the License, or (at your option) any later
+version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License in the LICENSE file for
+more details.
+
+It also contains the work of others, under these licenses.
 
 1. Portions of this project, mainly the login page hook
    (include/login-head.php) and parts of the page loader (GlassTheme.page) and

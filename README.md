@@ -68,6 +68,8 @@ For a release, add notes at the top of `CHANGES` in `tools/plugin.plg.in`, then 
 
 ## License
 
-[MIT](LICENSE). Adapted code, the Inter font and the Lucide icons keep their own licenses: see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
+Copyright (c) 2026 kendoes-projects. Licensed under the [GNU General Public License](LICENSE), version 2 or (at your option) any later version (`GPL-2.0-or-later`): you may use, change and share it, and if you share a changed version, you must share its source under the same license.
+
+Adapted code, the Inter font and the Lucide icons keep their own licenses: see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
 
 Unraid is a trademark of Lime Technology, Inc. This project is not affiliated with or endorsed by Lime Technology.

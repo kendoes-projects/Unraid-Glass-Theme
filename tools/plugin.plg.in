@@ -1,6 +1,6 @@
 <?xml version='1.0' standalone='yes'?>
 <!DOCTYPE PLUGIN>
-<!-- Copyright (c) 2026 kendoes-projects. MIT License; adapted and bundled work: THIRD-PARTY-NOTICES.txt -->
+<!-- Copyright (c) 2026 kendoes-projects. License: GPL-2.0-or-later (LICENSE); adapted and bundled work: THIRD-PARTY-NOTICES.txt -->
 
 <PLUGIN name="Glass-Theme"
         author="kendoes-projects"
@@ -11,6 +11,9 @@
         min="7.2.0">
 
 <CHANGES>
+###2026.12.24 (7)
+- The license is now the GNU General Public License, version 2 or later, like Unraid's own web interface (version 2).
+
 ###2026.12.24 (6)
 - Glass Theme now has a license: MIT. The license and the notices for adapted code, the Inter font and the Lucide icons are installed with the plugin.
 - The sidebar shows the Unraid logo from your server instead of a built-in copy.
