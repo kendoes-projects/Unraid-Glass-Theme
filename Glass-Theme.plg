@@ -4,7 +4,7 @@
 
 <PLUGIN name="Glass-Theme"
         author="kendoes-projects"
-        version="2026.12.24.2256"
+        version="2026.12.26.0858"
         pluginURL="https://raw.githubusercontent.com/kendoes-projects/Unraid-Glass-Theme/main/Glass-Theme.plg"
         support="https://github.com/kendoes-projects/Unraid-Glass-Theme/issues"
         launch="Settings/GlassThemeSettings"
@@ -12,6 +12,14 @@
         min="7.2.0">
 
 <CHANGES>
+###2026.12.26
+- One look on every page: column headings, cards, logs, multi-select lists and tile headers now match, and about 65 more icons have line versions.
+- Docker: the advanced view fits its card. Orphan images show their ID again and no longer appear under Running, Stopped or Updates.
+- Dashboard: memory rings sit in one row, the network legend matches the graph's colours, and long server and share names no longer break mid-word.
+- Unraid 7.4: the operations list and update notices no longer cover the sidebar, logo or header.
+- Header: the version is on the left again and long names are not cut off.
+- Shares, Plugins, Unassigned Devices and USB pages: no hidden columns or overlapping switches.
+
 ###2026.12.24 (9)
 - New logo, now also on the Plugins page, the Settings tile and the settings page heading.
 
@@ -4681,13 +4689,6 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/scripts/docker.js <<'GLASS_THEME_EOF
     return b;
   }
 
-  function setRowHidden(row, hidden) {
-    row.classList.toggle('gd-hidden', hidden);
-    // The advanced view can add a details row immediately below the container.
-    const details = row.nextElementSibling;
-    if (details && !details.querySelector('td.ct-name')) details.classList.toggle('gd-hidden', hidden);
-  }
-
   // Lets long volume paths wrap after a "/" (a <wbr>, so copied text is unchanged).
   function pathBreaks(cell) {
     if (!cell || cell.dataset.glassWbr) return;
@@ -4718,7 +4719,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/scripts/docker.js <<'GLASS_THEME_EOF
       delete row.dataset.glassName;
       delete row.dataset.glassState;
       delete row.dataset.glassUpdate;
-      setRowHidden(row, false);
+      row.classList.remove('gd-hidden');
       return;
     }
 
@@ -4801,7 +4802,15 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/scripts/docker.js <<'GLASS_THEME_EOF
       if (update) counts.updates++;
       const matches = state.chip === 'all' || state.chip === group || (state.chip === 'updates' && update);
       const hidden = !matches || !row.dataset.glassName.includes(query);
-      setRowHidden(row, hidden);
+      row.classList.toggle('gd-hidden', hidden);
+    }
+    // Orphan images (advanced view) are not containers: only the unfiltered list shows them.
+    for (const row of table.querySelectorAll('tbody tr.advanced')) {
+      row.classList.toggle('gd-hidden', state.chip !== 'all' || !!query);
+      // Unraid spans them over all ten columns; Glass hides some, so span what is left.
+      const id = row.children[1];
+      if (id) id.colSpan = 3;
+      if (row.children[2]) row.children[2].colSpan = 6;
     }
     for (const chip of bar.querySelectorAll('.gd-chip')) {
       const key = chip.dataset.chip;
@@ -4823,6 +4832,11 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/scripts/docker.js <<'GLASS_THEME_EOF
       table.querySelectorAll('tbody td.ct-name').forEach(enhanceRow);
       applyFilter(table, bar);
     }
+    // The advanced view adds the CPU & Memory column: the table then needs more room (material.css).
+    const $ = window.jQuery;
+    const view = () => table.classList.toggle('gd-adv', !!$ && !!$.cookie && $.cookie('docker_listview_mode') === 'advanced');
+    if ($) $('.advancedview').on('change', () => setTimeout(view));
+    view();
     refresh();
     const schedule = coalesce(refresh, 60);
     new MutationObserver(records => {
@@ -5657,8 +5671,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/apps.css <<'GLASS_THEME_EOF'
 :root.glass-on .homeMore:hover { color: color-mix(in srgb, var(--g-accent) 80%, #000) !important; }
 
 /* ---- App cards ---- */
-:root.glass-on .ca_holder {
-    box-sizing: border-box;
+:root.glass-on .ca_holder {   /* keeps CA's own box size: its script fits the text to it */
     border: 1px solid var(--g-glass-edge) !important;
     border-radius: var(--g-r-lg) !important;
     background: var(--g-glass) !important;
@@ -5846,6 +5859,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
     --g-r-xl: 34px;      /* dialogs                   */
     --g-r-full: 999px;   /* pills                     */
     --g-ease: cubic-bezier(.16, 1, .3, 1);
+    --g-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
     /* ---- Unraid's own variables, pointed at the tokens */
     --font-sans: var(--g-font);
@@ -6077,7 +6091,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
     gap: 16px;
     min-height: 44px;
 }
-:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-logo-block { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; align-self: center; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-logo-block { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; align-self: center; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-meta-right { order: 2; align-self: center; color: var(--g-dim); font-size: 12px; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-nav-right { order: 3; display: flex; align-items: center; gap: 8px; align-self: center; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > #glass-mode-toggle { order: 4; }
@@ -6234,7 +6248,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 }
 
 /* Every table becomes a glass card */
-:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table),
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.usb_mounts, table.samba_mounts):not(table table),
 :root:is(.Theme--black, .Theme--white) .TableContainer {
     border-collapse: separate;
     border-spacing: 0;
@@ -6523,7 +6537,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
     appearance: none;
     -webkit-appearance: none;
     padding-right: 32px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: var(--g-chevron);
     background-repeat: no-repeat;
     background-position: right 12px center;
     background-size: 12px 12px;
@@ -7086,7 +7100,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 :root.glass-on #gd-toolbar .gd-chip.active { background: var(--g-glass-strong); box-shadow: 0 3px 8px rgba(0, 0, 0, .12); font-weight: 600; }
 #gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
 #gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
-:root.glass-on #docker_containers tr.gd-hidden { display: none; }
+:root.glass-on #docker_containers tr.gd-hidden { display: none !important; }   /* Unraid's view switch writes an inline display */
 
 /* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */
 :root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-primary:not([disabled]) { background: var(--g-accent) !important; color: #fff !important; }
@@ -7147,7 +7161,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
     .glass-pop, #glass-palette .gpal-box,
     .sweet-alert, .swal-modal, .ui-dialog, .dropdown-menu, .dropdown-context, ul.context-menu, #dropdown-context,
     table.dashboard > tbody, .TableContainer, .ca_holder, .menuItems, .sidenav,
-    :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table)
+    :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.usb_mounts, table.samba_mounts):not(table table)
 ) {
     background-image: var(--g-sheen) !important;
     box-shadow: var(--g-rim), var(--g-shadow) !important;
@@ -7262,10 +7276,13 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 /* Unraid's markdown puts consecutive settings without help text into one <dl>: divide them too (two-column layout only;
    on phones the label sits above its field) */
 @media (min-width: 769px) {
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child),
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) + dd { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; align-self: start; }  /* -7px: with the 15px row gap, 8px like the other rows */
+    :root.glass-on #displaybox .content > form:has(> dl) dl { column-gap: 0; }   /* the label carries the gap, so the divider is one unbroken line */
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dt { padding-right: 22px; }
+    :root.glass-on #displaybox .content > form:has(> dl) > div dl { padding: 8px 0; margin: 0; border-bottom: 0.5px solid var(--g-sep); }
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt,
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt + dd { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; align-self: start; }  /* -7px: with the 15px row gap, 8px like the other rows */
     /* top-aligned so both halves of the line meet; the label sits level with a 36px field */
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) { padding-top: 14px; }
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt { padding-top: 14px; }
 }
 @media (max-width: 768px) {
     :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; }
@@ -7312,7 +7329,6 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 /* Main: the device column keeps room for "Boot(Flash)" and its icons when the sidebar narrows the table */
 :root.glass-on table.disk_status tr > td:nth-child(1) { width: 150px; }
 :root.glass-on table.disk_status tr > td:nth-child(3) { width: 6%; }
-:root.glass-on table.disk_status thead td { letter-spacing: .4px; }   /* "WRITES", "ERRORS" fit their 7% column at 980px */
 /* Main: device descriptions wrap instead of being clipped; long device IDs may break */
 :root.glass-on table.disk_status td.desc { white-space: normal; overflow: visible; line-height: 1.35; }
 :root.glass-on table.disk_status td.desc span[style*="bitstream"] { overflow-wrap: anywhere; }
@@ -7324,7 +7340,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
    Rings: thin, centre in the card colour. Legend dots and charts lighter.
    ====================================================================== */
 :root.glass-on div.pie {
-    width: 88px; height: 88px; margin: 8px auto; position: relative;
+    width: min(88px, 100%); height: auto; aspect-ratio: 1; margin: 8px auto; position: relative;
     background-size: 0 0 !important;           /* Unraid's inline conic-gradient is drawn by ::before instead */
     background-repeat: no-repeat !important;
 }
@@ -7340,11 +7356,10 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
             mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
 }
 :root.glass-on div.pie::after { display: none; }
-@media (min-width: 768px) {
-    :root.glass-on .tile-system-memory-body { grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); }
-    :root.glass-on .tile-system-memory-labels { grid-template-columns: 1fr; }
-}
-:root.glass-on .tile-system-memory-charts { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+/* Sizes beside the rings when the tile is wide enough, otherwise above them; rings always share one row */
+:root.glass-on .tile-system-memory-body { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+:root.glass-on .tile-system-memory-labels { flex: 1 1 150px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+:root.glass-on .tile-system-memory-charts { flex: 1 1 300px; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 10px; align-items: end; }
 /* Dashboard containers and VMs: as many chips per row as fit (next to the sidebar only one did) */
 :root.glass-on table.dashboard td:has(> span.outer) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 :root.glass-on table.dashboard td:has(> span.outer) > span.outer { float: none; width: auto; min-width: 0; margin: 0 !important; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
@@ -7405,11 +7420,12 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 @container glassct (max-width: 1180px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(6) { display: none; }
 }
-@container glassct (max-width: 1060px) {
-    :root.glass-on #docker_containers.gd-on :is(td, th):nth-child(2) { display: none; }
+@container glassct (max-width: 1060px) {   /* not([colspan]): an orphan image's ID is in this position */
+    :root.glass-on #docker_containers.gd-on :is(td:not([colspan]), th):nth-child(2) { display: none; }
 }
 @container glassct (max-width: 900px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(4) { display: none; }
+    :root.glass-on #docker_containers.gd-adv :is(td, th):nth-child(10) { display: none; }
 }
 @container glassct (max-width: 760px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(10) { display: none; }
@@ -7492,6 +7508,170 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/glass.bundle.css <<'GLASS_THE
 :root.glass-on #displaybox dl > dd { min-width: 0; overflow-wrap: break-word; }
 :root.glass-on #displaybox form:has(> dl) { overflow: hidden; }
 
+/* ======================================================================
+   9. One look on every page: parts of Unraid 7.4 and of common plugins that kept their own style
+   ====================================================================== */
+
+/* ---- Header: nothing cut in half. The expanded sidebar already shows the description. ---- */
+@media (min-width: 900px) {
+    :root.glass-on #UnraidHeader :is(.uh-meta-right, .uh-server-status, .uh-name) { white-space: nowrap; }
+    :root.glass-on #UnraidHeader > .uh-meta-right { flex: 0 0 auto; }
+}
+:root.glass-on #UnraidHeader .uh-name > :last-child { flex: 0 0 auto; }
+:root.glass-on #UnraidHeader .uh-name > span:first-child:not(:last-child) { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1100px) {
+    :root.glass-layout-sidebar:not(.glass-side-collapsed) #UnraidHeader .uh-name > span:not(:last-child) { display: none !important; }
+}
+
+/* ---- Status bar ---- */
+:root.glass-on :is(#footer, #copyright) { font-family: var(--g-font); }
+:root.glass-on #footer { background: var(--g-glass-strong) !important; }   /* no sheen: over a strip this thin it is just a bright end */
+:root.glass-on #footer #user-notice:empty { display: none; }
+
+/* ---- Unraid 7.4 operations tray: one glass card, so its text never sits on the page below ---- */
+:root.glass-on .op-tray .op-tray-count { text-transform: none; letter-spacing: 0; opacity: 1; color: var(--g-dim); font-weight: 600; }
+:root.glass-on .op-tray .op-act { color: var(--g-dim); }
+:root.glass-on .op-tray .op-act:hover { color: var(--g-text); }
+@media (min-width: 768px) {
+    :root.glass-on .op-tray:not(:empty) {
+        box-sizing: border-box; right: 16px; width: 340px; gap: 0; padding: 8px 14px;
+        border-radius: 20px;
+        background: var(--g-glass-strong) var(--g-sheen);
+        box-shadow: var(--g-rim), var(--g-shadow-pop);
+        backdrop-filter: var(--g-blur);
+        -webkit-backdrop-filter: var(--g-blur);
+    }
+    :root.glass-on .op-tray .op-tray-head { padding: 4px 0 8px; }
+    :root.glass-on .op-tray .op-task { padding: 9px 0; font-size: var(--g-fs-sm); background: none; border: 0; border-radius: 0; box-shadow: none; }
+    :root.glass-on .op-tray .op-task:not(:first-child) { border-top: 1px solid var(--g-sep); }
+    /* Unraid moves the scroll buttons to the bottom left when the tray is open: on top of the sidebar */
+    :root.glass-on :is(.back_to_top, .move_to_end) { bottom: 50px; }
+    :root.glass-on .op-tray:not(:empty) ~ .back_to_top { left: auto; right: 396px; }
+    :root.glass-on .op-tray:not(:empty) ~ .move_to_end { left: auto; right: 366px; }
+    /* Notices ("An update is available") covered the logo and header: now beside the tray */
+    :root.glass-on .upgrade_notice { top: auto; bottom: 50px; left: 16px; width: auto; max-width: min(560px, calc(100% - 450px)); transform: none; }
+    :root.glass-layout-sidebar .upgrade_notice { left: calc(var(--gs-w) + 32px); max-width: min(560px, calc(100% - var(--gs-w) - 480px)); }
+}
+@media (max-width: 767px) {
+    :root.glass-on .op-tray .op-task { border: 0; border-radius: 16px; box-shadow: var(--g-shadow-pop); }
+}
+:root.glass-on :is(.back_to_top, .move_to_end) { color: var(--g-dim); line-height: 1; border-radius: 50%; background: var(--g-glass-strong); }
+:root.glass-on :is(.back_to_top, .move_to_end):hover { color: var(--g-text); }
+:root.glass-on .upgrade_notice {
+    --notice: var(--g-orange);
+    padding: 11px 16px; border: 0; border-radius: 18px;
+    background: color-mix(in srgb, var(--notice) 14%, var(--g-glass-strong));
+    box-shadow: var(--g-rim), var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-text); font-size: var(--g-fs-sm); text-align: left;
+}
+:root.glass-on .upgrade_notice.done { --notice: var(--g-green); }
+:root.glass-on .upgrade_notice.alert { --notice: var(--g-red); }
+
+/* ---- Text: column headings in one style; no stretched word gaps ---- */
+:root.glass-on #displaybox table thead :is(td, th),
+:root.glass-on table.dashboard :is(tr.header td, tr.header span, span.header) { text-transform: none; letter-spacing: 0; }
+:root.glass-on :is(p:not(.unapi *, .sweet-alert *), table.tablesorter tbody tr td) { text-align: start; }
+
+/* ---- Tables ---- */
+/* The wrapper is the card; its table is not a second one inside it */
+:root.glass-on .TableContainer > table { margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root.glass-on .TableContainer > div.title { padding: 0 16px; }
+/* Unassigned Devices and USB Manager tables: same rows as Unraid's own */
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) { border-collapse: separate; border-spacing: 0; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td { padding: 8px 10px; font-size: var(--g-fs-sm); }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) thead tr > td { font-size: var(--g-fs-xs); font-weight: 600; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tbody tr > td { border-top: 1px solid var(--g-sep); }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td:first-child { padding-left: 16px; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td:last-child { padding-right: 16px; }
+/* Shares: names get the room the usually empty comment column had */
+:root.glass-on table.share_status tr > td:nth-child(1) { width: 25%; }
+:root.glass-on table.share_status tr > td:nth-child(2) { width: 19%; }
+/* Plugins: one long word in a description must not push Version, Status and Uninstall off the card */
+:root.glass-on #plugin_list td:nth-child(2) { min-width: 200px; overflow-wrap: anywhere; }
+:root.glass-on #plugin_list td:nth-child(2) :is(pre, code) { white-space: pre-wrap; }
+:root.glass-on #plugin_list td:nth-child(2) p { margin: 2px 0; line-height: 1.4; }
+:root.glass-on #plugin_list td:nth-child(2) p:not(:first-child) strong { font-size: inherit; }
+
+/* ---- Titles with controls (Unassigned Devices): controls wrap below the title, never over it ---- */
+:root.glass-on div.title.ud { flex-wrap: wrap; gap: 6px 14px; }
+:root.glass-on div.title.ud > .left { flex: 1 1 220px; font-size: var(--g-fs-md); font-weight: 500; color: var(--g-dim); }
+:root.glass-on div.title.ud > .right { display: inline-flex; align-items: center; font-size: var(--g-fs-lg); }
+:root.glass-icons :is(div.title.shift, .TableContainer > div.title) img { filter: grayscale(1); }   /* Unassigned Devices and USB section pictures, beside line icons */
+:root.glass-on nav.tabs { margin-left: 16px; margin-right: 16px; }
+:root.glass-on nav.tabs .tabs-container { align-items: center; }
+:root.glass-on nav.tabs .tabs-container > .status { margin: 0 0 0 4px !important; padding: 0; }
+:root.glass-on nav.tabs .tabs-container > .status input { margin: 0; min-height: 32px; }
+
+/* ---- Dashboard tiles ---- */
+:root.glass-on .tile-header-left { align-items: flex-start; gap: 14px; }
+:root.glass-on .tile-header-left > .section { min-height: 40px; margin: 0; align-content: center; }
+:root.glass-on .tile-header-left > i:first-child,
+:root.glass-on .tile-header-left > a:first-child > i,
+:root.glass-on .tile-header-left > img:first-child {
+    width: 40px !important; height: 40px !important; margin: 0 !important; box-sizing: border-box; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    color: var(--g-accent); font-size: 22px !important;
+}
+:root.glass-on .tile-header-left > img:first-child { padding: 7px; }
+/* First tile: power buttons match the others and move to a second row before the name has to break */
+:root.glass-on tbody.system .tile-header-left { flex-shrink: 0; }
+:root.glass-on tbody.system .tile-header-right { flex: 0 1 auto; gap: 2px; }
+:root.glass-on tbody.system .tile-ctrl { gap: 5px; }
+:root.glass-on tbody.system .tile-ctrl span { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 16px !important; color: var(--g-dim); }
+:root.glass-on tbody.system .tile-ctrl span.hand:hover { background: var(--g-fill); color: var(--g-text); }
+/* Name / description / security / streams: the last column gets room for its heading; long share names line up */
+:root.glass-on table.dashboard span.w44 { min-width: 38%; max-width: 38%; }
+:root.glass-on table.dashboard > tbody > tr > td { line-height: 1.3; }
+:root.glass-on table.dashboard :is(tr.share, tr.header:has(+ tr.share)) span.w26 { min-width: 41%; max-width: 41%; }
+:root.glass-on table.dashboard :is(tr.share, tr.header:has(+ tr.share)) span.w44 { min-width: 23%; max-width: 23%; }
+:root.glass-on table.dashboard tr.share span.w26 { padding-left: 22px; text-indent: -22px; }
+:root.glass-on table.dashboard tr.share span.w26 > * { text-indent: 0; }
+:root.glass-on table.dashboard :is(select, #cpuline, #netline) { padding: 0 30px 0 12px; }
+/* Network graph: the legend uses the colours dashboard.js gives the lines */
+:root.glass-on table.dashboard i.view4 { font-style: normal; }
+:root.glass-on table.dashboard i.view4.red-text { color: var(--g-green); }
+:root.glass-on table.dashboard i.view4.orange-text { color: var(--g-accent); }
+
+/* ---- Forms outside the usual settings layout: share, user and container pages ---- */
+:root.glass-on #displaybox :is(.shade, #canvas > form) {
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    border-radius: 22px;
+    padding: 6px 22px;
+    margin: 0 0 14px;
+}
+:root.glass-on #displaybox #canvas > form { padding: 10px 22px 16px; }
+:root.glass-on #displaybox .user-list {
+    border: 0; border-radius: var(--g-r-md);
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+}
+/* Multi-select lists look like the other drop-downs */
+:root.glass-on .ui-dropdownchecklist-selector-wrapper { height: auto; border: 0; background: none; }
+:root.glass-on .ui-dropdownchecklist-selector-wrapper > .ui-dropdownchecklist-selector {
+    width: 100% !important; height: 36px; box-sizing: border-box; padding: 0 32px 0 12px;
+    border: 0; border-radius: var(--g-r-sm);
+    background: var(--g-input) var(--g-chevron) right 12px center / 12px no-repeat;
+    line-height: 36px;
+}
+/* Labels are aligned to the text beside them: these two controls had none to align to */
+:root.glass-on dd .ui-dropdownchecklist-selector-wrapper > .ui-dropdownchecklist-selector { display: block !important; }
+:root.glass-on dd .ui-dropdownchecklist-selector > .ui-dropdownchecklist-text { display: inline !important; }
+:root.glass-on dd .switch-button-background::before { content: "\200b"; line-height: 31px; }
+:root.glass-on .ui-dropdownchecklist-text { padding-left: 0; font-family: var(--g-font); font-size: 14px; line-height: inherit; color: var(--g-text); }
+:root.glass-on .ui-dropdownchecklist-dropcontainer { padding: 6px; border: 0; border-radius: var(--g-r-sm); background: var(--g-glass-strong); box-shadow: var(--g-rim), var(--g-shadow-pop); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
+:root.glass-on .ui-dropdownchecklist-item { display: flex; align-items: center; gap: 8px; height: 30px; line-height: 30px; padding: 0 8px; border-radius: 8px; background: none; }
+:root.glass-on .ui-dropdownchecklist-item:hover { background: var(--g-fill); }
+
+/* ---- Logs, command output and device lists: a card instead of a hairline box ---- */
+:root.glass-on #displaybox pre { padding: 14px 18px; border: 0; border-radius: var(--g-r-md); background: var(--g-group); }
+
 /* ---- styles/ui-icons.css ---- */
 /* Generated by tools/gen-icons.mjs — UI icons for Glass components (Lucide, ISC). */
 .gi { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -0.14em; background-color: currentColor;
@@ -7571,7 +7751,7 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/icons.css <<'GLASS_THEME_EOF'
    Line icons (Lucide, ISC licence: fonts/lucide-LICENSE.txt) in place of Unraid's
    icon-font glyphs. Each glyph's ::before is emptied and the icon drawn as a mask in currentColor,
    so it keeps Unraid's sizes and colours. Active only with html.glass-icons. */
-:root.glass-icons .icon-u-search::before, :root.glass-icons .icon-u-logout::before, :root.glass-icons .icon-u-terminal::before, :root.glass-icons .icon-u-duplicate::before, :root.glass-icons .icon-u-chat::before, :root.glass-icons .icon-u-display::before, :root.glass-icons .icon-u-log::before, :root.glass-icons .icon-u-help::before, :root.glass-icons .icon-u-lock::before, :root.glass-icons .icon-u-unlock::before, :root.glass-icons .icon-u-bell::before, :root.glass-icons .icon-u-file-manager::before, :root.glass-icons .icon-app::before, :root.glass-icons .icon-clock::before, :root.glass-icons .icon-config::before, :root.glass-icons .icon-confirmations::before, :root.glass-icons .icon-cpu-pinning::before, :root.glass-icons .icon-credits::before, :root.glass-icons .icon-diagnostics::before, :root.glass-icons .icon-disks::before, :root.glass-icons .icon-display::before, :root.glass-icons .icon-docker::before, :root.glass-icons .icon-energysaving::before, :root.glass-icons .icon-eula::before, :root.glass-icons .icon-ftp::before, :root.glass-icons .icon-hardware::before, :root.glass-icons .icon-home::before, :root.glass-icons .icon-key::before, :root.glass-icons .icon-language::before, :root.glass-icons .icon-linux::before, :root.glass-icons .icon-log::before, :root.glass-icons .icon-network::before, :root.glass-icons .icon-notifications::before, :root.glass-icons .icon-packages::before, :root.glass-icons .icon-pagemap::before, :root.glass-icons .icon-permissions::before, :root.glass-icons .icon-processes::before, :root.glass-icons .icon-profile::before, :root.glass-icons .icon-scheduler::before, :root.glass-icons .icon-share::before, :root.glass-icons .icon-template::before, :root.glass-icons .icon-ups::before, :root.glass-icons .icon-vars::before, :root.glass-icons .icon-virtualization::before, :root.glass-icons .icon-vpn::before, :root.glass-icons .icon-windows::before, :root.glass-icons .icon-plugins::before, :root.glass-icons .icon-tailscale::before, :root.glass-icons .icon-usb::before, :root.glass-icons .icon-power::before, :root.glass-icons .icon-update::before, :root.glass-icons .icon-downgrade::before, :root.glass-icons .icon-terminal::before, :root.glass-icons .icon-file-manager::before, :root.glass-icons .icon-system-devices::before, :root.glass-icons .icon-cpu::before, :root.glass-icons .icon-disk::before, :root.glass-icons .icon-ethernet::before, :root.glass-icons .icon-folder::before, :root.glass-icons .icon-health::before, :root.glass-icons .icon-motherboard::before, :root.glass-icons .icon-performance::before, :root.glass-icons .icon-ram::before, :root.glass-icons .icon-users::before, :root.glass-icons .icon-parity::before, :root.glass-icons .icon-array::before, :root.glass-icons .icon-share-alt::before, :root.glass-icons .fa-hdd-o::before, :root.glass-icons .fa-magic::before, :root.glass-icons .fa-paint-brush::before, :root.glass-icons .fa-terminal::before, :root.glass-icons .fa-address-card-o::before, :root.glass-icons .fa-building::before, :root.glass-icons .fa-columns::before, :root.glass-icons .fa-download::before, :root.glass-icons .fa-user::before, :root.glass-icons .fa-wrench::before, :root.glass-icons .fa-bell::before, :root.glass-icons .fa-bullseye::before, :root.glass-icons .fa-cloud::before, :root.glass-icons .fa-cog::before, :root.glass-icons .fa-cogs::before, :root.glass-icons .fa-cubes::before, :root.glass-icons .fa-database::before, :root.glass-icons .fa-desktop::before, :root.glass-icons .fa-envelope::before, :root.glass-icons .fa-globe::before, :root.glass-icons .fa-lemon-o::before, :root.glass-icons .fa-list::before, :root.glass-icons .fa-paw::before, :root.glass-icons .fa-phone-square::before, :root.glass-icons .fa-plus-square::before, :root.glass-icons .fa-question-circle-o::before, :root.glass-icons .fa-rss-square::before, :root.glass-icons .fa-share-alt-square::before, :root.glass-icons .fa-share-alt::before, :root.glass-icons .fa-shield::before, :root.glass-icons .fa-snowflake-o::before, :root.glass-icons .fa-star::before, :root.glass-icons .fa-tachometer::before, :root.glass-icons .fa-th::before, :root.glass-icons .fa-tv::before, :root.glass-icons .fa-user-circle::before, :root.glass-icons .fa-users::before, :root.glass-icons .fa-angle-double-down::before, :root.glass-icons .fa-angle-double-up::before, :root.glass-icons .fa-angle-double-right::before, :root.glass-icons .fa-chevron-up::before, :root.glass-icons .fa-chevron-down::before, :root.glass-icons .fa-chevron-left::before, :root.glass-icons .fa-chevron-right::before, :root.glass-icons .fa-eject::before, :root.glass-icons .fa-info-circle::before, :root.glass-icons .fa-line-chart::before, :root.glass-icons .fa-power-off::before, :root.glass-icons .fa-refresh::before, :root.glass-icons .fa-stop-circle::before, :root.glass-icons .fa-folder-o::before, :root.glass-icons .fa-folder::before, :root.glass-icons .fa-folder-open::before, :root.glass-icons .fa-search::before, :root.glass-icons .fa-trash::before, :root.glass-icons .fa-trash-o::before, :root.glass-icons .fa-pencil::before, :root.glass-icons .fa-edit::before, :root.glass-icons .fa-plus::before, :root.glass-icons .fa-minus::before, :root.glass-icons .fa-close::before, :root.glass-icons .fa-times::before, :root.glass-icons .fa-check::before, :root.glass-icons .fa-heart::before, :root.glass-icons .fa-lock::before, :root.glass-icons .fa-unlock::before, :root.glass-icons .fa-book::before, :root.glass-icons .fa-external-link::before, :root.glass-icons .fa-question-circle::before, :root.glass-icons .fa-sliders::before, :root.glass-icons .fa-calendar::before, :root.glass-icons .fa-clock-o::before, :root.glass-icons .fa-arrow-circle-down::before, :root.glass-icons .fa-arrow-circle-up::before, :root.glass-icons .fa-history::before, :root.glass-icons .fa-file-text-o::before, :root.glass-icons .fa-file-o::before, :root.glass-icons .fa-globe-americas::before, :root.glass-icons .fa-server::before, :root.glass-icons .fa-bars::before, :root.glass-icons .fa-wifi::before, :root.glass-icons .fa-eye::before, :root.glass-icons .fa-eye-slash::before {
+:root.glass-icons .icon-u-search::before, :root.glass-icons .icon-u-logout::before, :root.glass-icons .icon-u-terminal::before, :root.glass-icons .icon-u-duplicate::before, :root.glass-icons .icon-u-chat::before, :root.glass-icons .icon-u-display::before, :root.glass-icons .icon-u-log::before, :root.glass-icons .icon-u-help::before, :root.glass-icons .icon-u-lock::before, :root.glass-icons .icon-u-unlock::before, :root.glass-icons .icon-u-bell::before, :root.glass-icons .icon-u-file-manager::before, :root.glass-icons .icon-app::before, :root.glass-icons .icon-clock::before, :root.glass-icons .icon-config::before, :root.glass-icons .icon-confirmations::before, :root.glass-icons .icon-cpu-pinning::before, :root.glass-icons .icon-credits::before, :root.glass-icons .icon-diagnostics::before, :root.glass-icons .icon-disks::before, :root.glass-icons .icon-display::before, :root.glass-icons .icon-docker::before, :root.glass-icons .icon-energysaving::before, :root.glass-icons .icon-eula::before, :root.glass-icons .icon-ftp::before, :root.glass-icons .icon-hardware::before, :root.glass-icons .icon-home::before, :root.glass-icons .icon-key::before, :root.glass-icons .icon-language::before, :root.glass-icons .icon-linux::before, :root.glass-icons .icon-log::before, :root.glass-icons .icon-network::before, :root.glass-icons .icon-notifications::before, :root.glass-icons .icon-packages::before, :root.glass-icons .icon-pagemap::before, :root.glass-icons .icon-permissions::before, :root.glass-icons .icon-processes::before, :root.glass-icons .icon-profile::before, :root.glass-icons .icon-scheduler::before, :root.glass-icons .icon-share::before, :root.glass-icons .icon-template::before, :root.glass-icons .icon-ups::before, :root.glass-icons .icon-vars::before, :root.glass-icons .icon-virtualization::before, :root.glass-icons .icon-vpn::before, :root.glass-icons .icon-windows::before, :root.glass-icons .icon-plugins::before, :root.glass-icons .icon-tailscale::before, :root.glass-icons .icon-usb::before, :root.glass-icons .icon-power::before, :root.glass-icons .icon-update::before, :root.glass-icons .icon-downgrade::before, :root.glass-icons .icon-terminal::before, :root.glass-icons .icon-file-manager::before, :root.glass-icons .icon-system-devices::before, :root.glass-icons .icon-cpu::before, :root.glass-icons .icon-disk::before, :root.glass-icons .icon-ethernet::before, :root.glass-icons .icon-folder::before, :root.glass-icons .icon-health::before, :root.glass-icons .icon-motherboard::before, :root.glass-icons .icon-performance::before, :root.glass-icons .icon-ram::before, :root.glass-icons .icon-users::before, :root.glass-icons .icon-parity::before, :root.glass-icons .icon-array::before, :root.glass-icons .icon-share-alt::before, :root.glass-icons .fa-hdd-o::before, :root.glass-icons .fa-magic::before, :root.glass-icons .fa-paint-brush::before, :root.glass-icons .fa-terminal::before, :root.glass-icons .fa-address-card-o::before, :root.glass-icons .fa-building::before, :root.glass-icons .fa-columns::before, :root.glass-icons .fa-download::before, :root.glass-icons .fa-user::before, :root.glass-icons .fa-wrench::before, :root.glass-icons .fa-bell::before, :root.glass-icons .fa-bullseye::before, :root.glass-icons .fa-cloud::before, :root.glass-icons .fa-cog::before, :root.glass-icons .fa-cogs::before, :root.glass-icons .fa-cubes::before, :root.glass-icons .fa-database::before, :root.glass-icons .fa-desktop::before, :root.glass-icons .fa-envelope::before, :root.glass-icons .fa-globe::before, :root.glass-icons .fa-lemon-o::before, :root.glass-icons .fa-list::before, :root.glass-icons .fa-paw::before, :root.glass-icons .fa-phone-square::before, :root.glass-icons .fa-plus-square::before, :root.glass-icons .fa-question-circle-o::before, :root.glass-icons .fa-rss-square::before, :root.glass-icons .fa-share-alt-square::before, :root.glass-icons .fa-share-alt::before, :root.glass-icons .fa-shield::before, :root.glass-icons .fa-snowflake-o::before, :root.glass-icons .fa-star::before, :root.glass-icons .fa-tachometer::before, :root.glass-icons .fa-th::before, :root.glass-icons .fa-tv::before, :root.glass-icons .fa-user-circle::before, :root.glass-icons .fa-users::before, :root.glass-icons .fa-angle-double-down::before, :root.glass-icons .fa-angle-double-up::before, :root.glass-icons .fa-angle-double-right::before, :root.glass-icons .fa-chevron-up::before, :root.glass-icons .fa-chevron-down::before, :root.glass-icons .fa-chevron-left::before, :root.glass-icons .fa-chevron-right::before, :root.glass-icons .fa-eject::before, :root.glass-icons .fa-info-circle::before, :root.glass-icons .fa-line-chart::before, :root.glass-icons .fa-power-off::before, :root.glass-icons .fa-refresh::before, :root.glass-icons .fa-stop-circle::before, :root.glass-icons .fa-folder-o::before, :root.glass-icons .fa-folder::before, :root.glass-icons .fa-folder-open::before, :root.glass-icons .fa-search::before, :root.glass-icons .fa-trash::before, :root.glass-icons .fa-trash-o::before, :root.glass-icons .fa-pencil::before, :root.glass-icons .fa-edit::before, :root.glass-icons .fa-plus::before, :root.glass-icons .fa-minus::before, :root.glass-icons .fa-close::before, :root.glass-icons .fa-times::before, :root.glass-icons .fa-check::before, :root.glass-icons .fa-heart::before, :root.glass-icons .fa-lock::before, :root.glass-icons .fa-unlock::before, :root.glass-icons .fa-book::before, :root.glass-icons .fa-external-link::before, :root.glass-icons .fa-question-circle::before, :root.glass-icons .fa-sliders::before, :root.glass-icons .fa-calendar::before, :root.glass-icons .fa-clock-o::before, :root.glass-icons .fa-arrow-circle-down::before, :root.glass-icons .fa-arrow-circle-up::before, :root.glass-icons .fa-history::before, :root.glass-icons .fa-file-text-o::before, :root.glass-icons .fa-file-o::before, :root.glass-icons .fa-globe-americas::before, :root.glass-icons .fa-server::before, :root.glass-icons .fa-bars::before, :root.glass-icons .fa-wifi::before, :root.glass-icons .fa-eye::before, :root.glass-icons .fa-eye-slash::before, :root.glass-icons .fa-gear::before, :root.glass-icons .fa-warning::before, :root.glass-icons .fa-exclamation-triangle::before, :root.glass-icons .fa-exclamation-circle::before, :root.glass-icons .fa-tag::before, :root.glass-icons .fa-tags::before, :root.glass-icons .fa-pie-chart::before, :root.glass-icons .fa-area-chart::before, :root.glass-icons .fa-bar-chart::before, :root.glass-icons .fa-sitemap::before, :root.glass-icons .fa-file::before, :root.glass-icons .fa-file-text::before, :root.glass-icons .fa-plug::before, :root.glass-icons .fa-minus-square::before, :root.glass-icons .fa-object-group::before, :root.glass-icons .fa-clone::before, :root.glass-icons .fa-copy::before, :root.glass-icons .fa-files-o::before, :root.glass-icons .fa-window-maximize::before, :root.glass-icons .fa-window-restore::before, :root.glass-icons .fa-bolt::before, :root.glass-icons .fa-flash::before, :root.glass-icons .fa-adjust::before, :root.glass-icons .fa-th-large::before, :root.glass-icons .fa-th-list::before, :root.glass-icons .fa-thermometer::before, :root.glass-icons .fa-thermometer-half::before, :root.glass-icons .fa-user-circle-o::before, :root.glass-icons .fa-home::before, :root.glass-icons .fa-star-o::before, :root.glass-icons .fa-calculator::before, :root.glass-icons .fa-upload::before, :root.glass-icons .fa-unlock-alt::before, :root.glass-icons .fa-key::before, :root.glass-icons .fa-info::before, :root.glass-icons .fa-flask::before, :root.glass-icons .fa-rocket::before, :root.glass-icons .fa-leaf::before, :root.glass-icons .fa-fire::before, :root.glass-icons .fa-video-camera::before, :root.glass-icons .fa-camera::before, :root.glass-icons .fa-tasks::before, :root.glass-icons .fa-archive::before, :root.glass-icons .fa-microchip::before, :root.glass-icons .fa-television::before, :root.glass-icons .fa-map-signs::before, :root.glass-icons .fa-exchange::before, :root.glass-icons .fa-random::before, :root.glass-icons .fa-bug::before, :root.glass-icons .fa-ban::before, :root.glass-icons .fa-battery-3::before, :root.glass-icons .fa-calendar-check-o::before, :root.glass-icons .fa-check-square::before, :root.glass-icons .fa-check-square-o::before, :root.glass-icons .fa-clipboard::before, :root.glass-icons .fa-code::before, :root.glass-icons .fa-flag::before, :root.glass-icons .fa-gears::before, :root.glass-icons .icon-u-switch::before, :root.glass-icons .fa-list-ul::before, :root.glass-icons .fa-map-o::before, :root.glass-icons .fa-puzzle-piece::before, :root.glass-icons .fa-trophy::before, :root.glass-icons .fa-unlink::before, :root.glass-icons .fa-chain-broken::before, :root.glass-icons .fa-usb::before, :root.glass-icons .fa-expeditedssl::before {
     content: "" !important;
     display: inline-block;
     width: 1em;
@@ -7731,6 +7911,65 @@ cat > /usr/local/emhttp/plugins/Glass-Theme/styles/icons.css <<'GLASS_THEME_EOF'
 :root.glass-icons .fa-wifi::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2020h.01%22%20%2F%3E%20%3Cpath%20d%3D%22M2%208.82a15%2015%200%200%201%2020%200%22%20%2F%3E%20%3Cpath%20d%3D%22M5%2012.859a10%2010%200%200%201%2014%200%22%20%2F%3E%20%3Cpath%20d%3D%22M8.5%2016.429a5%205%200%200%201%207%200%22%20%2F%3E%20%3C%2Fsvg%3E"); }
 :root.glass-icons .fa-eye::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M2.062%2012.348a1%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%2019.876%200%201%201%200%200%201%200%20.696%2010.75%2010.75%200%200%201-19.876%200%22%20%2F%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%20%2F%3E%20%3C%2Fsvg%3E"); }
 :root.glass-icons .fa-eye-slash::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M10.733%205.076a10.744%2010.744%200%200%201%2011.205%206.575%201%201%200%200%201%200%20.696%2010.747%2010.747%200%200%201-1.444%202.49%22%20%2F%3E%20%3Cpath%20d%3D%22M14.084%2014.158a3%203%200%200%201-4.242-4.242%22%20%2F%3E%20%3Cpath%20d%3D%22M17.479%2017.499a10.75%2010.75%200%200%201-15.417-5.151%201%201%200%200%201%200-.696%2010.75%2010.75%200%200%201%204.446-5.143%22%20%2F%3E%20%3Cpath%20d%3D%22m2%202%2020%2020%22%20%2F%3E%20%3C%2Fsvg%3E"); }
+:root.glass-icons .fa-gear::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M9.671%204.136a2.34%202.34%200%200%201%204.659%200%202.34%202.34%200%200%200%203.319%201.915%202.34%202.34%200%200%201%202.33%204.033%202.34%202.34%200%200%200%200%203.831%202.34%202.34%200%200%201-2.33%204.033%202.34%202.34%200%200%200-3.319%201.915%202.34%202.34%200%200%201-4.659%200%202.34%202.34%200%200%200-3.32-1.915%202.34%202.34%200%200%201-2.33-4.033%202.34%202.34%200%200%200%200-3.831A2.34%202.34%200%200%201%206.35%206.051a2.34%202.34%200%200%200%203.319-1.915%22%20/%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%223%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-warning::before, :root.glass-icons .fa-exclamation-triangle::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m21.73%2018-8-14a2%202%200%200%200-3.48%200l-8%2014A2%202%200%200%200%204%2021h16a2%202%200%200%200%201.73-3%22%20/%3E%20%3Cpath%20d%3D%22M12%209v4%22%20/%3E%20%3Cpath%20d%3D%22M12%2017h.01%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-exclamation-circle::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%20%3Cline%20x1%3D%2212%22%20x2%3D%2212%22%20y1%3D%228%22%20y2%3D%2212%22%20/%3E%20%3Cline%20x1%3D%2212%22%20x2%3D%2212.01%22%20y1%3D%2216%22%20y2%3D%2216%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-tag::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12.586%202.586A2%202%200%200%200%2011.172%202H4a2%202%200%200%200-2%202v7.172a2%202%200%200%200%20.586%201.414l8.704%208.704a2.426%202.426%200%200%200%203.42%200l6.58-6.58a2.426%202.426%200%200%200%200-3.42z%22%20/%3E%20%3Ccircle%20cx%3D%227.5%22%20cy%3D%227.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-tags::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M13.172%202a2%202%200%200%201%201.414.586l6.71%206.71a2.4%202.4%200%200%201%200%203.408l-4.592%204.592a2.4%202.4%200%200%201-3.408%200l-6.71-6.71A2%202%200%200%201%206%209.172V3a1%201%200%200%201%201-1z%22%20/%3E%20%3Cpath%20d%3D%22M2%207v6.172a2%202%200%200%200%20.586%201.414l6.71%206.71a2.4%202.4%200%200%200%203.191.193%22%20/%3E%20%3Ccircle%20cx%3D%2210.5%22%20cy%3D%226.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-pie-chart::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M21%2012c.552%200%201.005-.449.95-.998a10%2010%200%200%200-8.953-8.951c-.55-.055-.998.398-.998.95v8a1%201%200%200%200%201%201z%22%20/%3E%20%3Cpath%20d%3D%22M21.21%2015.89A10%2010%200%201%201%208%202.83%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-area-chart::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M3%203v16a2%202%200%200%200%202%202h16%22%20/%3E%20%3Cpath%20d%3D%22M7%2011.207a.5.5%200%200%201%20.146-.353l2-2a.5.5%200%200%201%20.708%200l3.292%203.292a.5.5%200%200%200%20.708%200l4.292-4.292a.5.5%200%200%201%20.854.353V16a1%201%200%200%201-1%201H8a1%201%200%200%201-1-1z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-bar-chart::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M3%203v16a2%202%200%200%200%202%202h16%22%20/%3E%20%3Cpath%20d%3D%22M18%2017V9%22%20/%3E%20%3Cpath%20d%3D%22M13%2017V5%22%20/%3E%20%3Cpath%20d%3D%22M8%2017v-3%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-sitemap::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%20/%3E%20%3Crect%20x%3D%222%22%20y%3D%2216%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%20/%3E%20%3Crect%20x%3D%229%22%20y%3D%222%22%20width%3D%226%22%20height%3D%226%22%20rx%3D%221%22%20/%3E%20%3Cpath%20d%3D%22M5%2016v-3a1%201%200%200%201%201-1h12a1%201%200%200%201%201%201v3%22%20/%3E%20%3Cpath%20d%3D%22M12%2012V8%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-file::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M6%2022a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h8a2.4%202.4%200%200%201%201.704.706l3.588%203.588A2.4%202.4%200%200%201%2020%208v12a2%202%200%200%201-2%202z%22%20/%3E%20%3Cpath%20d%3D%22M14%202v5a1%201%200%200%200%201%201h5%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-file-text::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M6%2022a2%202%200%200%201-2-2V4a2%202%200%200%201%202-2h8a2.4%202.4%200%200%201%201.704.706l3.588%203.588A2.4%202.4%200%200%201%2020%208v12a2%202%200%200%201-2%202z%22%20/%3E%20%3Cpath%20d%3D%22M14%202v5a1%201%200%200%200%201%201h5%22%20/%3E%20%3Cpath%20d%3D%22M10%209H8%22%20/%3E%20%3Cpath%20d%3D%22M16%2013H8%22%20/%3E%20%3Cpath%20d%3D%22M16%2017H8%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-plug::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2022v-5%22%20/%3E%20%3Cpath%20d%3D%22M15%208V2%22%20/%3E%20%3Cpath%20d%3D%22M17%208a1%201%200%200%201%201%201v4a4%204%200%200%201-4%204h-4a4%204%200%200%201-4-4V9a1%201%200%200%201%201-1z%22%20/%3E%20%3Cpath%20d%3D%22M9%208V2%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-minus-square::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%2218%22%20height%3D%2218%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M8%2012h8%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-object-group::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M3%207V5c0-1.1.9-2%202-2h2%22%20/%3E%20%3Cpath%20d%3D%22M17%203h2c1.1%200%202%20.9%202%202v2%22%20/%3E%20%3Cpath%20d%3D%22M21%2017v2c0%201.1-.9%202-2%202h-2%22%20/%3E%20%3Cpath%20d%3D%22M7%2021H5c-1.1%200-2-.9-2-2v-2%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%227%22%20y%3D%227%22%20rx%3D%221%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%225%22%20x%3D%2210%22%20y%3D%2212%22%20rx%3D%221%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-clone::before, :root.glass-icons .fa-copy::before, :root.glass-icons .fa-files-o::before, :root.glass-icons .fa-window-restore::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%2214%22%20height%3D%2214%22%20x%3D%228%22%20y%3D%228%22%20rx%3D%222%22%20ry%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M4%2016c-1.1%200-2-.9-2-2V4c0-1.1.9-2%202-2h10c1.1%200%202%20.9%202%202%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-window-maximize::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20x%3D%222%22%20y%3D%224%22%20width%3D%2220%22%20height%3D%2216%22%20rx%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M14%204v4%22%20/%3E%20%3Cpath%20d%3D%22M18%204v4%22%20/%3E%20%3Cpath%20d%3D%22M2%208h20%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-bolt::before, :root.glass-icons .fa-flash::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M15.914%204a1.5%201.5%200%200%200-2.474-1.561l-9%209A1.5%201.5%200%200%200%205.5%2014h4.002a.5.5%200%200%201%20.471.666L8.086%2020a1.5%201.5%200%200%200%202.475%201.56l9-9A1.5%201.5%200%200%200%2018.5%2010h-3.997a.5.5%200%200%201-.472-.667z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-adjust::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%20%3Cpath%20d%3D%22M12%2018a6%206%200%200%200%200-12z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-th-large::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%2214%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%2214%22%20y%3D%2214%22%20rx%3D%221%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%2214%22%20rx%3D%221%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-th-list::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%20%3Crect%20width%3D%227%22%20height%3D%227%22%20x%3D%223%22%20y%3D%2214%22%20rx%3D%221%22%20/%3E%20%3Cpath%20d%3D%22M14%204h7%22%20/%3E%20%3Cpath%20d%3D%22M14%209h7%22%20/%3E%20%3Cpath%20d%3D%22M14%2015h7%22%20/%3E%20%3Cpath%20d%3D%22M14%2020h7%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-thermometer::before, :root.glass-icons .fa-thermometer-half::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M14%204v10.54a4%204%200%201%201-4%200V4a2%202%200%200%201%204%200%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-user-circle-o::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2210%22%20r%3D%223%22%20/%3E%20%3Cpath%20d%3D%22M7%2020.662V19a2%202%200%200%201%202-2h6a2%202%200%200%201%202%202v1.662%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-home::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M15%2021v-8a1%201%200%200%200-1-1h-4a1%201%200%200%200-1%201v8%22%20/%3E%20%3Cpath%20d%3D%22M3%2010a2%202%200%200%201%20.709-1.528l7-6a2%202%200%200%201%202.582%200l7%206A2%202%200%200%201%2021%2010v9a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-star-o::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M11.525%202.295a.53.53%200%200%201%20.95%200l2.31%204.679a2.12%202.12%200%200%200%201.595%201.16l5.166.756a.53.53%200%200%201%20.294.904l-3.736%203.638a2.12%202.12%200%200%200-.611%201.878l.882%205.14a.53.53%200%200%201-.771.56l-4.618-2.428a2.12%202.12%200%200%200-1.973%200L6.396%2021.01a.53.53%200%200%201-.77-.56l.881-5.139a2.12%202.12%200%200%200-.611-1.879L2.16%209.795a.53.53%200%200%201%20.294-.906l5.165-.755a2.12%202.12%200%200%200%201.597-1.16z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-calculator::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%2216%22%20height%3D%2220%22%20x%3D%224%22%20y%3D%222%22%20rx%3D%222%22%20/%3E%20%3Cline%20x1%3D%228%22%20x2%3D%2216%22%20y1%3D%226%22%20y2%3D%226%22%20/%3E%20%3Cline%20x1%3D%2216%22%20x2%3D%2216%22%20y1%3D%2214%22%20y2%3D%2218%22%20/%3E%20%3Cpath%20d%3D%22M16%2010h.01%22%20/%3E%20%3Cpath%20d%3D%22M12%2010h.01%22%20/%3E%20%3Cpath%20d%3D%22M8%2010h.01%22%20/%3E%20%3Cpath%20d%3D%22M12%2014h.01%22%20/%3E%20%3Cpath%20d%3D%22M8%2014h.01%22%20/%3E%20%3Cpath%20d%3D%22M12%2018h.01%22%20/%3E%20%3Cpath%20d%3D%22M8%2018h.01%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-upload::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%203v12%22%20/%3E%20%3Cpath%20d%3D%22m17%208-5-5-5%205%22%20/%3E%20%3Cpath%20d%3D%22M21%2015v4a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2v-4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-unlock-alt::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%2218%22%20height%3D%2211%22%20x%3D%223%22%20y%3D%2211%22%20rx%3D%222%22%20ry%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M7%2011V7a5%205%200%200%201%209.9-1%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-key::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M2.586%2017.414A2%202%200%200%200%202%2018.828V21a1%201%200%200%200%201%201h3a1%201%200%200%200%201-1v-1a1%201%200%200%201%201-1h1a1%201%200%200%200%201-1v-1a1%201%200%200%201%201-1h.172a2%202%200%200%200%201.414-.586l.814-.814a6.5%206.5%200%201%200-4-4z%22%20/%3E%20%3Ccircle%20cx%3D%2216.5%22%20cy%3D%227.5%22%20r%3D%22.5%22%20fill%3D%22currentColor%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-info::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%20%3Cpath%20d%3D%22M12%2016v-4%22%20/%3E%20%3Cpath%20d%3D%22M12%208h.01%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-flask::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M14%202v6a2%202%200%200%200%20.245.96l5.51%2010.08A2%202%200%200%201%2018%2022H6a2%202%200%200%201-1.755-2.96l5.51-10.08A2%202%200%200%200%2010%208V2%22%20/%3E%20%3Cpath%20d%3D%22M6.453%2015h11.094%22%20/%3E%20%3Cpath%20d%3D%22M8.5%202h7%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-rocket::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2015v5s3.03-.55%204-2c1.08-1.62%200-5%200-5%22%20/%3E%20%3Cpath%20d%3D%22M4.5%2016.5c-1.5%201.26-2%205-2%205s3.74-.5%205-2c.71-.84.7-2.13-.09-2.91a2.18%202.18%200%200%200-2.91-.09%22%20/%3E%20%3Cpath%20d%3D%22M9%2012a22%2022%200%200%201%202-3.95A12.88%2012.88%200%200%201%2022%202c0%202.72-.78%207.5-6%2011a22.4%2022.4%200%200%201-4%202z%22%20/%3E%20%3Cpath%20d%3D%22M9%2012H4s.55-3.03%202-4c1.62-1.08%205%20.05%205%20.05%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-leaf::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M11%2020a10%2010%200%200%200%2010-10%2025.9%2025.9%200%200%200-1.04-7.281%201%201%200%200%200-1.755-.325C15.833%205.5%2013%205.5%209.8%206.1A7%207%200%200%200%2011%2020%22%20/%3E%20%3Cpath%20d%3D%22M2%2021a5%205%200%200%201%202.911-4.544C7.613%2015.212%208.351%2015.24%2011%2013%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-fire::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%203q1%204%204%206.5t3%205.5a1%201%200%200%201-14%200%205%205%200%200%201%201-3%201%201%200%200%200%205%200c0-2-1.5-3-1.5-5q0-2%202.5-4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-video-camera::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m16%2013%205.223%203.482a.5.5%200%200%200%20.777-.416V7.87a.5.5%200%200%200-.752-.432L16%2010.5%22%20/%3E%20%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%2214%22%20height%3D%2212%22%20rx%3D%222%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-camera::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M13.997%204a2%202%200%200%201%201.76%201.05l.486.9A2%202%200%200%200%2018.003%207H20a2%202%200%200%201%202%202v9a2%202%200%200%201-2%202H4a2%202%200%200%201-2-2V9a2%202%200%200%201%202-2h1.997a2%202%200%200%200%201.759-1.048l.489-.904A2%202%200%200%201%2010.004%204z%22%20/%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2213%22%20r%3D%223%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-tasks::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M13%205h8%22%20/%3E%20%3Cpath%20d%3D%22M13%2012h8%22%20/%3E%20%3Cpath%20d%3D%22M13%2019h8%22%20/%3E%20%3Cpath%20d%3D%22m3%2017%202%202%204-4%22%20/%3E%20%3Cpath%20d%3D%22m3%207%202%202%204-4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-archive::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%2220%22%20height%3D%225%22%20x%3D%222%22%20y%3D%223%22%20rx%3D%221%22%20/%3E%20%3Cpath%20d%3D%22M4%208v11a2%202%200%200%200%202%202h12a2%202%200%200%200%202-2V8%22%20/%3E%20%3Cpath%20d%3D%22M10%2012h4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-microchip::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2020v2%22%20/%3E%20%3Cpath%20d%3D%22M12%202v2%22%20/%3E%20%3Cpath%20d%3D%22M17%2020v2%22%20/%3E%20%3Cpath%20d%3D%22M17%202v2%22%20/%3E%20%3Cpath%20d%3D%22M2%2012h2%22%20/%3E%20%3Cpath%20d%3D%22M2%2017h2%22%20/%3E%20%3Cpath%20d%3D%22M2%207h2%22%20/%3E%20%3Cpath%20d%3D%22M20%2012h2%22%20/%3E%20%3Cpath%20d%3D%22M20%2017h2%22%20/%3E%20%3Cpath%20d%3D%22M20%207h2%22%20/%3E%20%3Cpath%20d%3D%22M7%2020v2%22%20/%3E%20%3Cpath%20d%3D%22M7%202v2%22%20/%3E%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%2216%22%20height%3D%2216%22%20rx%3D%222%22%20/%3E%20%3Crect%20x%3D%228%22%20y%3D%228%22%20width%3D%228%22%20height%3D%228%22%20rx%3D%221%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-television::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m17%202-5%205-5-5%22%20/%3E%20%3Crect%20width%3D%2220%22%20height%3D%2215%22%20x%3D%222%22%20y%3D%227%22%20rx%3D%222%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-map-signs::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2013v8%22%20/%3E%20%3Cpath%20d%3D%22M12%203v3%22%20/%3E%20%3Cpath%20d%3D%22M2.354%2010.354a1.207%201.207%200%200%201%200-1.708l2.06-2.06A2%202%200%200%201%205.828%206h12.344a2%202%200%200%201%201.414.586l2.06%202.06a1.207%201.207%200%200%201%200%201.708l-2.06%202.06a2%202%200%200%201-1.414.586H5.828a2%202%200%200%201-1.414-.586z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-exchange::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M8%203%204%207l4%204%22%20/%3E%20%3Cpath%20d%3D%22M4%207h16%22%20/%3E%20%3Cpath%20d%3D%22m16%2021%204-4-4-4%22%20/%3E%20%3Cpath%20d%3D%22M20%2017H4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-random::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m18%2014%204%204-4%204%22%20/%3E%20%3Cpath%20d%3D%22m18%202%204%204-4%204%22%20/%3E%20%3Cpath%20d%3D%22M2%2018h1.973a4%204%200%200%200%203.3-1.7l5.454-8.6a4%204%200%200%201%203.3-1.7H22%22%20/%3E%20%3Cpath%20d%3D%22M2%206h1.972a4%204%200%200%201%203.6%202.2%22%20/%3E%20%3Cpath%20d%3D%22M22%2018h-6.041a4%204%200%200%201-3.3-1.8l-.359-.45%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-bug::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M12%2020v-9%22%20/%3E%20%3Cpath%20d%3D%22M14%207a4%204%200%200%201%204%204v3a6%206%200%200%201-12%200v-3a4%204%200%200%201%204-4z%22%20/%3E%20%3Cpath%20d%3D%22M14.12%203.88%2016%202%22%20/%3E%20%3Cpath%20d%3D%22M21%2021a4%204%200%200%200-3.81-4%22%20/%3E%20%3Cpath%20d%3D%22M21%205a4%204%200%200%201-3.55%203.97%22%20/%3E%20%3Cpath%20d%3D%22M22%2013h-4%22%20/%3E%20%3Cpath%20d%3D%22M3%2021a4%204%200%200%201%203.81-4%22%20/%3E%20%3Cpath%20d%3D%22M3%205a4%204%200%200%200%203.55%203.97%22%20/%3E%20%3Cpath%20d%3D%22M6%2013H2%22%20/%3E%20%3Cpath%20d%3D%22m8%202%201.88%201.88%22%20/%3E%20%3Cpath%20d%3D%22M9%207.13V6a3%203%200%201%201%206%200v1.13%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-ban::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%2210%22%20/%3E%20%3Cpath%20d%3D%22M4.929%204.929%2019.07%2019.071%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-battery-3::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M10%2010v4%22%20/%3E%20%3Cpath%20d%3D%22M14%2010v4%22%20/%3E%20%3Cpath%20d%3D%22M22%2014v-4%22%20/%3E%20%3Cpath%20d%3D%22M6%2010v4%22%20/%3E%20%3Crect%20x%3D%222%22%20y%3D%226%22%20width%3D%2216%22%20height%3D%2212%22%20rx%3D%222%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-calendar-check-o::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M8%202v3%22%20/%3E%20%3Cpath%20d%3D%22M16%202v3%22%20/%3E%20%3Crect%20x%3D%223%22%20y%3D%223%22%20width%3D%2218%22%20height%3D%2218%22%20rx%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M3%209h18%22%20/%3E%20%3Cpath%20d%3D%22m9%2015%202%202%204-4%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-check-square::before, :root.glass-icons .fa-check-square-o::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M21%2010.656V19a2%202%200%200%201-2%202H5a2%202%200%200%201-2-2V5a2%202%200%200%201%202-2h12.344%22%20/%3E%20%3Cpath%20d%3D%22m9%2011%203%203L22%204%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-clipboard::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Crect%20width%3D%228%22%20height%3D%224%22%20x%3D%228%22%20y%3D%222%22%20rx%3D%221%22%20ry%3D%221%22%20/%3E%20%3Cpath%20d%3D%22M16%204h2a2%202%200%200%201%202%202v14a2%202%200%200%201-2%202H6a2%202%200%200%201-2-2V6a2%202%200%200%201%202-2h2%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-code::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m18%2016%204-4-4-4%22%20/%3E%20%3Cpath%20d%3D%22m6%208-4%204%204%204%22%20/%3E%20%3Cpath%20d%3D%22m14.5%204-5%2016%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-flag::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M4%2022V4a1%201%200%200%201%20.4-.8A6%206%200%200%201%208%202c3%200%205%202%207.333%202q2%200%203.067-.8A1%201%200%200%201%2020%204v10a1%201%200%200%201-.4.8A6%206%200%200%201%2016%2016c-3%200-5-2-8-2a6%206%200%200%200-4%201.528%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-gears::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M11%2010.27%207%203.34%22%20/%3E%20%3Cpath%20d%3D%22m11%2013.73-4%206.93%22%20/%3E%20%3Cpath%20d%3D%22M12%2022v-2%22%20/%3E%20%3Cpath%20d%3D%22M12%202v2%22%20/%3E%20%3Cpath%20d%3D%22M14%2012h8%22%20/%3E%20%3Cpath%20d%3D%22m17%2020.66-1-1.73%22%20/%3E%20%3Cpath%20d%3D%22m17%203.34-1%201.73%22%20/%3E%20%3Cpath%20d%3D%22M2%2012h2%22%20/%3E%20%3Cpath%20d%3D%22m20.66%2017-1.73-1%22%20/%3E%20%3Cpath%20d%3D%22m20.66%207-1.73%201%22%20/%3E%20%3Cpath%20d%3D%22m3.34%2017%201.73-1%22%20/%3E%20%3Cpath%20d%3D%22m3.34%207%201.73%201%22%20/%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%222%22%20/%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%228%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .icon-u-switch::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m5%208%206%206%22%20/%3E%20%3Cpath%20d%3D%22m4%2014%206-6%202-3%22%20/%3E%20%3Cpath%20d%3D%22M2%205h12%22%20/%3E%20%3Cpath%20d%3D%22M7%202h1%22%20/%3E%20%3Cpath%20d%3D%22m22%2022-5-10-5%2010%22%20/%3E%20%3Cpath%20d%3D%22M14%2018h6%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-list-ul::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M3%205h.01%22%20/%3E%20%3Cpath%20d%3D%22M3%2012h.01%22%20/%3E%20%3Cpath%20d%3D%22M3%2019h.01%22%20/%3E%20%3Cpath%20d%3D%22M8%205h13%22%20/%3E%20%3Cpath%20d%3D%22M8%2012h13%22%20/%3E%20%3Cpath%20d%3D%22M8%2019h13%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-map-o::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M14.106%205.553a2%202%200%200%200%201.788%200l3.659-1.83A1%201%200%200%201%2021%204.619v12.764a1%201%200%200%201-.553.894l-4.553%202.277a2%202%200%200%201-1.788%200l-4.212-2.106a2%202%200%200%200-1.788%200l-3.659%201.83A1%201%200%200%201%203%2019.381V6.618a1%201%200%200%201%20.553-.894l4.553-2.277a2%202%200%200%201%201.788%200z%22%20/%3E%20%3Cpath%20d%3D%22M15%205.764v15%22%20/%3E%20%3Cpath%20d%3D%22M9%203.236v15%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-puzzle-piece::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M15.39%204.39a1%201%200%200%200%201.68-.474%202.5%202.5%200%201%201%203.014%203.015%201%201%200%200%200-.474%201.68l1.683%201.682a2.414%202.414%200%200%201%200%203.414L19.61%2015.39a1%201%200%200%201-1.68-.474%202.5%202.5%200%201%200-3.014%203.015%201%201%200%200%201%20.474%201.68l-1.683%201.682a2.414%202.414%200%200%201-3.414%200L8.61%2019.61a1%201%200%200%200-1.68.474%202.5%202.5%200%201%201-3.014-3.015%201%201%200%200%200%20.474-1.68l-1.683-1.682a2.414%202.414%200%200%201%200-3.414L4.39%208.61a1%201%200%200%201%201.68.474%202.5%202.5%200%201%200%203.014-3.015%201%201%200%200%201-.474-1.68l1.683-1.682a2.414%202.414%200%200%201%203.414%200z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-trophy::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22M10%2014.66V17a1%201%200%200%201-1%201%202%202%200%200%200-2%202v2%22%20/%3E%20%3Cpath%20d%3D%22M14%2014.66V17a1%201%200%200%200%201%201%202%202%200%200%201%202%202v2%22%20/%3E%20%3Cpath%20d%3D%22M17.916%2010H19.5A2.5%202.5%200%200%200%2022%207.5V5a1%201%200%200%200-1-1h-3%22%20/%3E%20%3Cpath%20d%3D%22M4%2022h16%22%20/%3E%20%3Cpath%20d%3D%22M6%209a6%206%200%200%200%2012%200V3a1%201%200%200%200-1-1H7a1%201%200%200%200-1%201z%22%20/%3E%20%3Cpath%20d%3D%22M6.084%2010H4.5A2.5%202.5%200%200%201%202%207.5V5a1%201%200%200%201%201-1h3%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-unlink::before, :root.glass-icons .fa-chain-broken::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Cpath%20d%3D%22m11%206%201.5-1.5a5%205%200%200%201%208.415%203.51A5%205%200%200%201%2019.5%2011.5L18%2013%22%20/%3E%20%3Cpath%20d%3D%22m13%2018-1.5%201.5a5%205%200%200%201-8.415-3.51A5%205%200%200%201%204.5%2012.5L6%2011%22%20/%3E%20%3Cpath%20d%3D%22M17%2020v2%22%20/%3E%20%3Cpath%20d%3D%22M2%207h2%22%20/%3E%20%3Cpath%20d%3D%22M20%2017h2%22%20/%3E%20%3Cpath%20d%3D%22M7%202v2%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-usb::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2210%22%20cy%3D%227%22%20r%3D%221%22%20/%3E%20%3Ccircle%20cx%3D%224%22%20cy%3D%2220%22%20r%3D%221%22%20/%3E%20%3Cpath%20d%3D%22M4.7%2019.3%2019%205%22%20/%3E%20%3Cpath%20d%3D%22m21%203-3%201%202%202Z%22%20/%3E%20%3Cpath%20d%3D%22M9.26%207.68%205%2012l2%205%22%20/%3E%20%3Cpath%20d%3D%22m10%2014%205%202%203.5-3.5%22%20/%3E%20%3Cpath%20d%3D%22m18%2012%201-1%201%201-1%201Z%22%20/%3E%20%3C/svg%3E"); }
+:root.glass-icons .fa-expeditedssl::before { --g-ico: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20%3E%20%3Ccircle%20cx%3D%2212%22%20cy%3D%2216%22%20r%3D%221%22%20/%3E%20%3Crect%20x%3D%223%22%20y%3D%2210%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%222%22%20/%3E%20%3Cpath%20d%3D%22M7%2010V7a5%205%200%200%201%2010%200v3%22%20/%3E%20%3C/svg%3E"); }
 GLASS_THEME_EOF
 cat > /usr/local/emhttp/plugins/Glass-Theme/styles/login.css <<'GLASS_THEME_EOF'
 /* Glass Theme — login and first-time password pages (written inline by include/login-head.php,
@@ -7941,7 +8180,7 @@ for page in /usr/local/emhttp/plugins/dynamix/include/.login.php /usr/local/emht
   sed -i '0,/<\/head>/s#</head>#<?php @include "/usr/local/emhttp/plugins/Glass-Theme/include/login-head.php"; ?></head>#' "$page"
 done
 echo ""
-echo "Glass-Theme 2026.12.24.2256 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
+echo "Glass-Theme 2026.12.26.0858 is installed. Hard-refresh the browser (Ctrl+Shift+R)."
 echo "Settings: Settings > User Utilities > Glass Theme   |   Emergency off: add ?glass=off to any address"
 echo ""
 ]]>

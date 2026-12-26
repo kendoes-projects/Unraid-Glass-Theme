@@ -133,13 +133,6 @@
     return b;
   }
 
-  function setRowHidden(row, hidden) {
-    row.classList.toggle('gd-hidden', hidden);
-    // The advanced view can add a details row immediately below the container.
-    const details = row.nextElementSibling;
-    if (details && !details.querySelector('td.ct-name')) details.classList.toggle('gd-hidden', hidden);
-  }
-
   // Lets long volume paths wrap after a "/" (a <wbr>, so copied text is unchanged).
   function pathBreaks(cell) {
     if (!cell || cell.dataset.glassWbr) return;
@@ -170,7 +163,7 @@
       delete row.dataset.glassName;
       delete row.dataset.glassState;
       delete row.dataset.glassUpdate;
-      setRowHidden(row, false);
+      row.classList.remove('gd-hidden');
       return;
     }
 
@@ -253,7 +246,15 @@
       if (update) counts.updates++;
       const matches = state.chip === 'all' || state.chip === group || (state.chip === 'updates' && update);
       const hidden = !matches || !row.dataset.glassName.includes(query);
-      setRowHidden(row, hidden);
+      row.classList.toggle('gd-hidden', hidden);
+    }
+    // Orphan images (advanced view) are not containers: only the unfiltered list shows them.
+    for (const row of table.querySelectorAll('tbody tr.advanced')) {
+      row.classList.toggle('gd-hidden', state.chip !== 'all' || !!query);
+      // Unraid spans them over all ten columns; Glass hides some, so span what is left.
+      const id = row.children[1];
+      if (id) id.colSpan = 3;
+      if (row.children[2]) row.children[2].colSpan = 6;
     }
     for (const chip of bar.querySelectorAll('.gd-chip')) {
       const key = chip.dataset.chip;
@@ -275,6 +276,11 @@
       table.querySelectorAll('tbody td.ct-name').forEach(enhanceRow);
       applyFilter(table, bar);
     }
+    // The advanced view adds the CPU & Memory column: the table then needs more room (material.css).
+    const $ = window.jQuery;
+    const view = () => table.classList.toggle('gd-adv', !!$ && !!$.cookie && $.cookie('docker_listview_mode') === 'advanced');
+    if ($) $('.advancedview').on('change', () => setTimeout(view));
+    view();
     refresh();
     const schedule = coalesce(refresh, 60);
     new MutationObserver(records => {

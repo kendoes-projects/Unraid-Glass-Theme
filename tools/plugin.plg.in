@@ -12,6 +12,14 @@
         min="7.2.0">
 
 <CHANGES>
+###2026.12.26
+- One look on every page: column headings, cards, logs, multi-select lists and tile headers now match, and about 65 more icons have line versions.
+- Docker: the advanced view fits its card. Orphan images show their ID again and no longer appear under Running, Stopped or Updates.
+- Dashboard: memory rings sit in one row, the network legend matches the graph's colours, and long server and share names no longer break mid-word.
+- Unraid 7.4: the operations list and update notices no longer cover the sidebar, logo or header.
+- Header: the version is on the left again and long names are not cut off.
+- Shares, Plugins, Unassigned Devices and USB pages: no hidden columns or overlapping switches.
+
 ###2026.12.24 (9)
 - New logo, now also on the Plugins page, the Settings tile and the settings page heading.
 

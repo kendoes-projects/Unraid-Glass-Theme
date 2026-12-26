@@ -367,7 +367,7 @@
 :root.glass-on #gd-toolbar .gd-chip.active { background: var(--g-glass-strong); box-shadow: 0 3px 8px rgba(0, 0, 0, .12); font-weight: 600; }
 #gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
 #gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
-:root.glass-on #docker_containers tr.gd-hidden { display: none; }
+:root.glass-on #docker_containers tr.gd-hidden { display: none !important; }   /* Unraid's view switch writes an inline display */
 
 /* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */
 :root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-primary:not([disabled]) { background: var(--g-accent) !important; color: #fff !important; }

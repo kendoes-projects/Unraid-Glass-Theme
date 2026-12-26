@@ -74,11 +74,11 @@
     check('Invalid saved filters fall back to all containers',
       all('.gd-count').map(n => n.textContent).join() === '3,2,1,1' && !$('.gd-hidden'));
     $('[data-chip=stopped]').click();
-    check('Filter includes matching detail rows', $('#details').classList.contains('gd-hidden') &&
+    check('Orphan images show only in the unfiltered list', $('#orphan').classList.contains('gd-hidden') && $('#orphan').children[1].colSpan === 3 &&
       !$('[data-glass-name=offline]').classList.contains('gd-hidden'));
     $('[data-chip=all]').click();
     type($('.gd-search input'), 'DEMO');
-    check('Search is case insensitive', all('tr.gd-hidden').length === 2 && !$('#details.gd-hidden'));
+    check('Search is case insensitive', all('tr.gd-hidden').length === 3 && !$('[data-glass-name=demo].gd-hidden'));
     type($('.gd-search input'), '');
     for (const title of ['Stop Demo', 'Start Offline', 'Resume Paused', 'Update Demo', 'Logs for Demo', 'Edit Demo']) {
       $('.gd-btn[title="' + title + '"]').click();

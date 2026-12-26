@@ -62,8 +62,7 @@
 :root.glass-on .homeMore:hover { color: color-mix(in srgb, var(--g-accent) 80%, #000) !important; }
 
 /* ---- App cards ---- */
-:root.glass-on .ca_holder {
-    box-sizing: border-box;
+:root.glass-on .ca_holder {   /* keeps CA's own box size: its script fits the text to it */
     border: 1px solid var(--g-glass-edge) !important;
     border-radius: var(--g-r-lg) !important;
     background: var(--g-glass) !important;

@@ -99,6 +99,7 @@
     --g-r-xl: 34px;      /* dialogs                   */
     --g-r-full: 999px;   /* pills                     */
     --g-ease: cubic-bezier(.16, 1, .3, 1);
+    --g-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 
     /* ---- Unraid's own variables, pointed at the tokens */
     --font-sans: var(--g-font);
@@ -330,7 +331,7 @@
     gap: 16px;
     min-height: 44px;
 }
-:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-logo-block { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 12px; align-self: center; }
+:root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-logo-block { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 12px; align-self: center; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-meta-right { order: 2; align-self: center; color: var(--g-dim); font-size: 12px; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > .uh-nav-right { order: 3; display: flex; align-items: center; gap: 8px; align-self: center; }
 :root:is(.Theme--black, .Theme--white) #UnraidHeader > #glass-mode-toggle { order: 4; }
@@ -487,7 +488,7 @@
 }
 
 /* Every table becomes a glass card */
-:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table),
+:root:is(.Theme--black, .Theme--white) :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.usb_mounts, table.samba_mounts):not(table table),
 :root:is(.Theme--black, .Theme--white) .TableContainer {
     border-collapse: separate;
     border-spacing: 0;
@@ -776,7 +777,7 @@
     appearance: none;
     -webkit-appearance: none;
     padding-right: 32px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-image: var(--g-chevron);
     background-repeat: no-repeat;
     background-position: right 12px center;
     background-size: 12px 12px;
@@ -1339,7 +1340,7 @@
 :root.glass-on #gd-toolbar .gd-chip.active { background: var(--g-glass-strong); box-shadow: 0 3px 8px rgba(0, 0, 0, .12); font-weight: 600; }
 #gd-toolbar .gd-count { color: var(--g-dim); font-weight: 600; margin-left: 2px; }
 #gd-toolbar .gd-chip.gd-has-updates .gd-count { color: #fff; background: var(--g-orange); border-radius: 999px; padding: 0 6px; }
-:root.glass-on #docker_containers tr.gd-hidden { display: none; }
+:root.glass-on #docker_containers tr.gd-hidden { display: none !important; }   /* Unraid's view switch writes an inline display */
 
 /* ---- Buttons on plugin pages classified by their label (layout.js): primary / destructive ---- */
 :root.glass-on .content :is(button, input[type=button], input[type=submit], a.button).glass-btn-primary:not([disabled]) { background: var(--g-accent) !important; color: #fff !important; }
@@ -1400,7 +1401,7 @@
     .glass-pop, #glass-palette .gpal-box,
     .sweet-alert, .swal-modal, .ui-dialog, .dropdown-menu, .dropdown-context, ul.context-menu, #dropdown-context,
     table.dashboard > tbody, .TableContainer, .ca_holder, .menuItems, .sidenav,
-    :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.samba_mounts):not(table table)
+    :where(table.unraid, table.tablesorter, table.disk_status, table.share_status, table.array_status, table.usb_absent, table.usb_mounts, table.samba_mounts):not(table table)
 ) {
     background-image: var(--g-sheen) !important;
     box-shadow: var(--g-rim), var(--g-shadow) !important;
@@ -1515,10 +1516,13 @@
 /* Unraid's markdown puts consecutive settings without help text into one <dl>: divide them too (two-column layout only;
    on phones the label sits above its field) */
 @media (min-width: 769px) {
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child),
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) + dd { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; align-self: start; }  /* -7px: with the 15px row gap, 8px like the other rows */
+    :root.glass-on #displaybox .content > form:has(> dl) dl { column-gap: 0; }   /* the label carries the gap, so the divider is one unbroken line */
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dt { padding-right: 22px; }
+    :root.glass-on #displaybox .content > form:has(> dl) > div dl { padding: 8px 0; margin: 0; border-bottom: 0.5px solid var(--g-sep); }
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt,
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt + dd { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; align-self: start; }  /* -7px: with the 15px row gap, 8px like the other rows */
     /* top-aligned so both halves of the line meet; the label sits level with a 36px field */
-    :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) { padding-top: 14px; }
+    :root.glass-on #displaybox .content > form:has(> dl) dl > dd ~ dt { padding-top: 14px; }
 }
 @media (max-width: 768px) {
     :root.glass-on #displaybox .content > form:has(> dl) > dl > dt:not(:first-child) { border-top: 0.5px solid var(--g-sep); padding-top: 8px; margin-top: -7px; }
@@ -1565,7 +1569,6 @@
 /* Main: the device column keeps room for "Boot(Flash)" and its icons when the sidebar narrows the table */
 :root.glass-on table.disk_status tr > td:nth-child(1) { width: 150px; }
 :root.glass-on table.disk_status tr > td:nth-child(3) { width: 6%; }
-:root.glass-on table.disk_status thead td { letter-spacing: .4px; }   /* "WRITES", "ERRORS" fit their 7% column at 980px */
 /* Main: device descriptions wrap instead of being clipped; long device IDs may break */
 :root.glass-on table.disk_status td.desc { white-space: normal; overflow: visible; line-height: 1.35; }
 :root.glass-on table.disk_status td.desc span[style*="bitstream"] { overflow-wrap: anywhere; }
@@ -1577,7 +1580,7 @@
    Rings: thin, centre in the card colour. Legend dots and charts lighter.
    ====================================================================== */
 :root.glass-on div.pie {
-    width: 88px; height: 88px; margin: 8px auto; position: relative;
+    width: min(88px, 100%); height: auto; aspect-ratio: 1; margin: 8px auto; position: relative;
     background-size: 0 0 !important;           /* Unraid's inline conic-gradient is drawn by ::before instead */
     background-repeat: no-repeat !important;
 }
@@ -1593,11 +1596,10 @@
             mask: radial-gradient(farthest-side, transparent calc(100% - 10px), #000 calc(100% - 9.5px));
 }
 :root.glass-on div.pie::after { display: none; }
-@media (min-width: 768px) {
-    :root.glass-on .tile-system-memory-body { grid-template-columns: minmax(150px, max-content) minmax(0, 1fr); }
-    :root.glass-on .tile-system-memory-labels { grid-template-columns: 1fr; }
-}
-:root.glass-on .tile-system-memory-charts { grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); }
+/* Sizes beside the rings when the tile is wide enough, otherwise above them; rings always share one row */
+:root.glass-on .tile-system-memory-body { display: flex; flex-wrap: wrap; gap: 12px 20px; }
+:root.glass-on .tile-system-memory-labels { flex: 1 1 150px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+:root.glass-on .tile-system-memory-charts { flex: 1 1 300px; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 10px; align-items: end; }
 /* Dashboard containers and VMs: as many chips per row as fit (next to the sidebar only one did) */
 :root.glass-on table.dashboard td:has(> span.outer) { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 :root.glass-on table.dashboard td:has(> span.outer) > span.outer { float: none; width: auto; min-width: 0; margin: 0 !important; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
@@ -1658,11 +1660,12 @@
 @container glassct (max-width: 1180px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(6) { display: none; }
 }
-@container glassct (max-width: 1060px) {
-    :root.glass-on #docker_containers.gd-on :is(td, th):nth-child(2) { display: none; }
+@container glassct (max-width: 1060px) {   /* not([colspan]): an orphan image's ID is in this position */
+    :root.glass-on #docker_containers.gd-on :is(td:not([colspan]), th):nth-child(2) { display: none; }
 }
 @container glassct (max-width: 900px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(4) { display: none; }
+    :root.glass-on #docker_containers.gd-adv :is(td, th):nth-child(10) { display: none; }
 }
 @container glassct (max-width: 760px) {
     :root.glass-on #docker_containers :is(td, th):nth-child(10) { display: none; }
@@ -1744,6 +1747,170 @@
 :root.glass-on #displaybox pre { overflow-x: auto; }
 :root.glass-on #displaybox dl > dd { min-width: 0; overflow-wrap: break-word; }
 :root.glass-on #displaybox form:has(> dl) { overflow: hidden; }
+
+/* ======================================================================
+   9. One look on every page: parts of Unraid 7.4 and of common plugins that kept their own style
+   ====================================================================== */
+
+/* ---- Header: nothing cut in half. The expanded sidebar already shows the description. ---- */
+@media (min-width: 900px) {
+    :root.glass-on #UnraidHeader :is(.uh-meta-right, .uh-server-status, .uh-name) { white-space: nowrap; }
+    :root.glass-on #UnraidHeader > .uh-meta-right { flex: 0 0 auto; }
+}
+:root.glass-on #UnraidHeader .uh-name > :last-child { flex: 0 0 auto; }
+:root.glass-on #UnraidHeader .uh-name > span:first-child:not(:last-child) { overflow: hidden; text-overflow: ellipsis; }
+@media (min-width: 1100px) {
+    :root.glass-layout-sidebar:not(.glass-side-collapsed) #UnraidHeader .uh-name > span:not(:last-child) { display: none !important; }
+}
+
+/* ---- Status bar ---- */
+:root.glass-on :is(#footer, #copyright) { font-family: var(--g-font); }
+:root.glass-on #footer { background: var(--g-glass-strong) !important; }   /* no sheen: over a strip this thin it is just a bright end */
+:root.glass-on #footer #user-notice:empty { display: none; }
+
+/* ---- Unraid 7.4 operations tray: one glass card, so its text never sits on the page below ---- */
+:root.glass-on .op-tray .op-tray-count { text-transform: none; letter-spacing: 0; opacity: 1; color: var(--g-dim); font-weight: 600; }
+:root.glass-on .op-tray .op-act { color: var(--g-dim); }
+:root.glass-on .op-tray .op-act:hover { color: var(--g-text); }
+@media (min-width: 768px) {
+    :root.glass-on .op-tray:not(:empty) {
+        box-sizing: border-box; right: 16px; width: 340px; gap: 0; padding: 8px 14px;
+        border-radius: 20px;
+        background: var(--g-glass-strong) var(--g-sheen);
+        box-shadow: var(--g-rim), var(--g-shadow-pop);
+        backdrop-filter: var(--g-blur);
+        -webkit-backdrop-filter: var(--g-blur);
+    }
+    :root.glass-on .op-tray .op-tray-head { padding: 4px 0 8px; }
+    :root.glass-on .op-tray .op-task { padding: 9px 0; font-size: var(--g-fs-sm); background: none; border: 0; border-radius: 0; box-shadow: none; }
+    :root.glass-on .op-tray .op-task:not(:first-child) { border-top: 1px solid var(--g-sep); }
+    /* Unraid moves the scroll buttons to the bottom left when the tray is open: on top of the sidebar */
+    :root.glass-on :is(.back_to_top, .move_to_end) { bottom: 50px; }
+    :root.glass-on .op-tray:not(:empty) ~ .back_to_top { left: auto; right: 396px; }
+    :root.glass-on .op-tray:not(:empty) ~ .move_to_end { left: auto; right: 366px; }
+    /* Notices ("An update is available") covered the logo and header: now beside the tray */
+    :root.glass-on .upgrade_notice { top: auto; bottom: 50px; left: 16px; width: auto; max-width: min(560px, calc(100% - 450px)); transform: none; }
+    :root.glass-layout-sidebar .upgrade_notice { left: calc(var(--gs-w) + 32px); max-width: min(560px, calc(100% - var(--gs-w) - 480px)); }
+}
+@media (max-width: 767px) {
+    :root.glass-on .op-tray .op-task { border: 0; border-radius: 16px; box-shadow: var(--g-shadow-pop); }
+}
+:root.glass-on :is(.back_to_top, .move_to_end) { color: var(--g-dim); line-height: 1; border-radius: 50%; background: var(--g-glass-strong); }
+:root.glass-on :is(.back_to_top, .move_to_end):hover { color: var(--g-text); }
+:root.glass-on .upgrade_notice {
+    --notice: var(--g-orange);
+    padding: 11px 16px; border: 0; border-radius: 18px;
+    background: color-mix(in srgb, var(--notice) 14%, var(--g-glass-strong));
+    box-shadow: var(--g-rim), var(--g-shadow-pop);
+    backdrop-filter: var(--g-blur);
+    -webkit-backdrop-filter: var(--g-blur);
+    color: var(--g-text); font-size: var(--g-fs-sm); text-align: left;
+}
+:root.glass-on .upgrade_notice.done { --notice: var(--g-green); }
+:root.glass-on .upgrade_notice.alert { --notice: var(--g-red); }
+
+/* ---- Text: column headings in one style; no stretched word gaps ---- */
+:root.glass-on #displaybox table thead :is(td, th),
+:root.glass-on table.dashboard :is(tr.header td, tr.header span, span.header) { text-transform: none; letter-spacing: 0; }
+:root.glass-on :is(p:not(.unapi *, .sweet-alert *), table.tablesorter tbody tr td) { text-align: start; }
+
+/* ---- Tables ---- */
+/* The wrapper is the card; its table is not a second one inside it */
+:root.glass-on .TableContainer > table { margin: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; backdrop-filter: none; -webkit-backdrop-filter: none; }
+:root.glass-on .TableContainer > div.title { padding: 0 16px; }
+/* Unassigned Devices and USB Manager tables: same rows as Unraid's own */
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) { border-collapse: separate; border-spacing: 0; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td { padding: 8px 10px; font-size: var(--g-fs-sm); }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) thead tr > td { font-size: var(--g-fs-xs); font-weight: 600; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tbody tr > td { border-top: 1px solid var(--g-sep); }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td:first-child { padding-left: 16px; }
+:root.glass-on :is(table.usb_mounts, table.samba_mounts, table.usb_absent, table.usb_attached, table.local_usb, table.remote_ip) tr > td:last-child { padding-right: 16px; }
+/* Shares: names get the room the usually empty comment column had */
+:root.glass-on table.share_status tr > td:nth-child(1) { width: 25%; }
+:root.glass-on table.share_status tr > td:nth-child(2) { width: 19%; }
+/* Plugins: one long word in a description must not push Version, Status and Uninstall off the card */
+:root.glass-on #plugin_list td:nth-child(2) { min-width: 200px; overflow-wrap: anywhere; }
+:root.glass-on #plugin_list td:nth-child(2) :is(pre, code) { white-space: pre-wrap; }
+:root.glass-on #plugin_list td:nth-child(2) p { margin: 2px 0; line-height: 1.4; }
+:root.glass-on #plugin_list td:nth-child(2) p:not(:first-child) strong { font-size: inherit; }
+
+/* ---- Titles with controls (Unassigned Devices): controls wrap below the title, never over it ---- */
+:root.glass-on div.title.ud { flex-wrap: wrap; gap: 6px 14px; }
+:root.glass-on div.title.ud > .left { flex: 1 1 220px; font-size: var(--g-fs-md); font-weight: 500; color: var(--g-dim); }
+:root.glass-on div.title.ud > .right { display: inline-flex; align-items: center; font-size: var(--g-fs-lg); }
+:root.glass-icons :is(div.title.shift, .TableContainer > div.title) img { filter: grayscale(1); }   /* Unassigned Devices and USB section pictures, beside line icons */
+:root.glass-on nav.tabs { margin-left: 16px; margin-right: 16px; }
+:root.glass-on nav.tabs .tabs-container { align-items: center; }
+:root.glass-on nav.tabs .tabs-container > .status { margin: 0 0 0 4px !important; padding: 0; }
+:root.glass-on nav.tabs .tabs-container > .status input { margin: 0; min-height: 32px; }
+
+/* ---- Dashboard tiles ---- */
+:root.glass-on .tile-header-left { align-items: flex-start; gap: 14px; }
+:root.glass-on .tile-header-left > .section { min-height: 40px; margin: 0; align-content: center; }
+:root.glass-on .tile-header-left > i:first-child,
+:root.glass-on .tile-header-left > a:first-child > i,
+:root.glass-on .tile-header-left > img:first-child {
+    width: 40px !important; height: 40px !important; margin: 0 !important; box-sizing: border-box; flex: 0 0 auto;
+    display: inline-flex; align-items: center; justify-content: center;
+    border-radius: 11px;
+    background: color-mix(in srgb, var(--g-accent) 14%, transparent);
+    color: var(--g-accent); font-size: 22px !important;
+}
+:root.glass-on .tile-header-left > img:first-child { padding: 7px; }
+/* First tile: power buttons match the others and move to a second row before the name has to break */
+:root.glass-on tbody.system .tile-header-left { flex-shrink: 0; }
+:root.glass-on tbody.system .tile-header-right { flex: 0 1 auto; gap: 2px; }
+:root.glass-on tbody.system .tile-ctrl { gap: 5px; }
+:root.glass-on tbody.system .tile-ctrl span { width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 16px !important; color: var(--g-dim); }
+:root.glass-on tbody.system .tile-ctrl span.hand:hover { background: var(--g-fill); color: var(--g-text); }
+/* Name / description / security / streams: the last column gets room for its heading; long share names line up */
+:root.glass-on table.dashboard span.w44 { min-width: 38%; max-width: 38%; }
+:root.glass-on table.dashboard > tbody > tr > td { line-height: 1.3; }
+:root.glass-on table.dashboard :is(tr.share, tr.header:has(+ tr.share)) span.w26 { min-width: 41%; max-width: 41%; }
+:root.glass-on table.dashboard :is(tr.share, tr.header:has(+ tr.share)) span.w44 { min-width: 23%; max-width: 23%; }
+:root.glass-on table.dashboard tr.share span.w26 { padding-left: 22px; text-indent: -22px; }
+:root.glass-on table.dashboard tr.share span.w26 > * { text-indent: 0; }
+:root.glass-on table.dashboard :is(select, #cpuline, #netline) { padding: 0 30px 0 12px; }
+/* Network graph: the legend uses the colours dashboard.js gives the lines */
+:root.glass-on table.dashboard i.view4 { font-style: normal; }
+:root.glass-on table.dashboard i.view4.red-text { color: var(--g-green); }
+:root.glass-on table.dashboard i.view4.orange-text { color: var(--g-accent); }
+
+/* ---- Forms outside the usual settings layout: share, user and container pages ---- */
+:root.glass-on #displaybox :is(.shade, #canvas > form) {
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+    backdrop-filter: var(--g-blur-card);
+    -webkit-backdrop-filter: var(--g-blur-card);
+    border-radius: 22px;
+    padding: 6px 22px;
+    margin: 0 0 14px;
+}
+:root.glass-on #displaybox #canvas > form { padding: 10px 22px 16px; }
+:root.glass-on #displaybox .user-list {
+    border: 0; border-radius: var(--g-r-md);
+    background: var(--g-glass) var(--g-sheen);
+    box-shadow: var(--g-rim), var(--g-shadow);
+}
+/* Multi-select lists look like the other drop-downs */
+:root.glass-on .ui-dropdownchecklist-selector-wrapper { height: auto; border: 0; background: none; }
+:root.glass-on .ui-dropdownchecklist-selector-wrapper > .ui-dropdownchecklist-selector {
+    width: 100% !important; height: 36px; box-sizing: border-box; padding: 0 32px 0 12px;
+    border: 0; border-radius: var(--g-r-sm);
+    background: var(--g-input) var(--g-chevron) right 12px center / 12px no-repeat;
+    line-height: 36px;
+}
+/* Labels are aligned to the text beside them: these two controls had none to align to */
+:root.glass-on dd .ui-dropdownchecklist-selector-wrapper > .ui-dropdownchecklist-selector { display: block !important; }
+:root.glass-on dd .ui-dropdownchecklist-selector > .ui-dropdownchecklist-text { display: inline !important; }
+:root.glass-on dd .switch-button-background::before { content: "\200b"; line-height: 31px; }
+:root.glass-on .ui-dropdownchecklist-text { padding-left: 0; font-family: var(--g-font); font-size: 14px; line-height: inherit; color: var(--g-text); }
+:root.glass-on .ui-dropdownchecklist-dropcontainer { padding: 6px; border: 0; border-radius: var(--g-r-sm); background: var(--g-glass-strong); box-shadow: var(--g-rim), var(--g-shadow-pop); backdrop-filter: var(--g-blur); -webkit-backdrop-filter: var(--g-blur); }
+:root.glass-on .ui-dropdownchecklist-item { display: flex; align-items: center; gap: 8px; height: 30px; line-height: 30px; padding: 0 8px; border-radius: 8px; background: none; }
+:root.glass-on .ui-dropdownchecklist-item:hover { background: var(--g-fill); }
+
+/* ---- Logs, command output and device lists: a card instead of a hairline box ---- */
+:root.glass-on #displaybox pre { padding: 14px 18px; border: 0; border-radius: var(--g-r-md); background: var(--g-group); }
 
 /* ---- styles/ui-icons.css ---- */
 /* Generated by tools/gen-icons.mjs — UI icons for Glass components (Lucide, ISC). */
